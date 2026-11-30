@@ -3,3 +3,6 @@
 /release/
 /playwright-report/
 /test-results/
+
+/.codex/
+/Software Builder GUI Project Plan.md
