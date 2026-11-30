@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow } from "electron";
+import { registerProjectSave } from "./project-save.js";
 import { windowOptions } from "./window-options.js";
 
 app.on("window-all-closed", () => app.quit());
@@ -19,13 +20,12 @@ async function openWindow() {
   const devRendererUrl = app.isPackaged
     ? undefined
     : process.env.THOUGHTZIP_DEV_RENDERER_URL;
-  if (devRendererUrl) {
-    await window.loadURL(devRendererUrl);
-  } else {
-    await window.loadFile(
-      fileURLToPath(new URL("../../renderer/index.html", import.meta.url)),
-    );
-  }
+  const rendererUrl = new URL(
+    devRendererUrl ?? "../../renderer/index.html",
+    import.meta.url,
+  ).href;
+  registerProjectSave(window, rendererUrl);
+  await window.loadURL(rendererUrl);
 }
 
 app

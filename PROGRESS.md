@@ -5,7 +5,7 @@ Last updated: 2026-11-30
 ## Status
 
 - **Current phase:** 1. Planner (in progress)
-- **Next task:** Build the planner form, starting with Topic name, and save it
+- **Next task:** Add the remaining planner fields and reopen support
 - **Blockers:** None
 
 ## Phases
@@ -20,7 +20,7 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 
 ### 1. Planner
 - [x] Write the Zod schema for the project JSON
-- [ ] Build the planner form, starting with Topic name, and save it
+- [x] Build the planner form, starting with Topic name, and save it
 - [ ] Add the remaining planner fields and reopen support
 - [ ] Done when: a saved project reopens with every answer intact
 
@@ -61,3 +61,4 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 | 2026-11-30 | Wrote PLAN.md, AGENTS.md and PROGRESS.md | No code yet | Phase 0 setup |
 | 2026-11-30 | Initialized Git and pnpm, added the empty Electron/React shell, and built AppImage and .deb packages | `pnpm dev` (X11), `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`, `pnpm build`, and the packaged AppImage window smoke test | Phase 1 project schema |
 | 2026-11-30 | Added the versioned Zod schema for planner drafts and project JSON, using the catalog fields and user-supplied conversation text from the plan | `pnpm typecheck`, `pnpm lint`, and `pnpm test` (18 tests) | Topic name form and save |
+| 2026-11-30 | Added the Topic name form and native save dialog for a versioned JSON draft | `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`. Playwright also checked validation, cancellation, failed writes, and the resulting JSON in the packaged AppImage. | Remaining planner fields and reopen |

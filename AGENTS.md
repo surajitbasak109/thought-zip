@@ -29,7 +29,7 @@ Use pnpm only and keep `pnpm-lock.yaml` in sync with `package.json`. The develop
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint and Prettier check |
 | `pnpm test` | Vitest |
-| `pnpm test:e2e` | Build the app and run the Playwright window smoke test with a desktop display |
+| `pnpm test:e2e` | Build the app and test the planner save flow with Playwright and a desktop display |
 | `pnpm build` | Build the Linux AppImage and .deb in `release/` |
 
 The Linux packages use placeholder homepage and maintainer contact metadata. Replace these with project details before a public release.
@@ -38,16 +38,16 @@ The Linux packages use placeholder homepage and maintainer contact metadata. Rep
 
 ```text
 src/
-├── main/       # Electron entry point and window options
-├── preload/    # Sandboxed preload entry point, reserved for the bridge
-├── renderer/   # Empty React shell and Tailwind entry point
-└── core/       # Project JSON schema and inferred types
+├── main/       # Electron window and native project save
+├── preload/    # Sandboxed project save bridge
+├── renderer/   # React planner form and Tailwind entry point
+└── core/       # Project JSON schema, inferred types, and save API contract
 tests/
 ├── unit/       # Vitest tests for the project schema and window security settings
-└── e2e/        # Playwright Linux window smoke test
+└── e2e/        # Playwright planner save flow
 ```
 
-Renderer imports can use `@/` as an alias for `src/renderer/`. Build output goes to `dist/` and `release/`.
+Renderer imports can use `@/` for `src/renderer/` and `@core/` for `src/core/`. Build output goes to `dist/` and `release/`.
 
 ## Code rules
 
