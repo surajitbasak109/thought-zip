@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+playwright-report/
+test-results/
+.codex/
+pnpm-lock.yaml
+/AGENTS.md
+/PLAN.md
+/PROGRESS.md
+/Software Builder GUI Project Plan.md

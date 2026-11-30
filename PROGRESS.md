@@ -1,0 +1,62 @@
+# PROGRESS: Thoughtzip
+
+Last updated: 2026-11-30
+
+## Status
+
+- **Current phase:** 0. Setup (complete)
+- **Next task:** Phase 1. Write the Zod schema for the project JSON
+- **Blockers:** None
+
+## Phases
+
+### 0. Setup
+- [x] Create the repository and pnpm project
+- [x] Add Electron, TypeScript, React and Vite
+- [x] Add ESLint, Prettier, Vitest and Playwright
+- [x] Done when: an empty window opens from a packaged Linux build
+
+The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandboxing enabled in the Playwright launch. The host lacks FUSE, so the test used `APPIMAGE_EXTRACT_AND_RUN=1`. The x64 .deb built successfully and its package metadata was verified with `dpkg-deb --info`.
+
+### 1. Planner
+- [ ] Write the Zod schema for the project JSON
+- [ ] Build the planner form, starting with Topic name, and save it
+- [ ] Add the remaining planner fields and reopen support
+- [ ] Done when: a saved project reopens with every answer intact
+
+### 2. Onboarding
+- [ ] Add three checkboxes with file pickers
+- [ ] Add Save
+- [ ] Done when: selected files are validated and attached
+
+### 3. Requirements
+- [ ] Build the form and defaults
+- [ ] Add the help tree and JSON view
+- [ ] Done when: a blank form produces valid default JSON
+
+### 4. Generator
+- [ ] Generate a zip containing `README.md` and `project.json`
+- [ ] Add the full file tree and both zip layouts
+- [ ] Add the download prompt and JSON, XML, HTML, PDF exports
+- [ ] Done when: both layouts extract correctly with networking off
+
+### 5. Release
+- [ ] Add the Ready screen and locked feature card
+- [ ] Package AppImage and .deb
+- [ ] Done when: a clean Linux machine completes the whole flow
+
+## Open decisions
+
+- [ ] Component Builder Generator inputs and outputs
+- [ ] Purpose of the email account connection
+- [ ] Source of assistant conversations
+- [ ] Product catalog fields
+- [ ] Behaviour of the second Submit button
+- [ ] Which features are free
+
+## Log
+
+| Date | Change | Verified by | Next |
+| --- | --- | --- | --- |
+| 2026-11-30 | Wrote PLAN.md, AGENTS.md and PROGRESS.md | No code yet | Phase 0 setup |
+| 2026-11-30 | Initialized Git and pnpm, added the empty Electron/React shell, and built AppImage and .deb packages | `pnpm dev` (X11), `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`, `pnpm build`, and the packaged AppImage window smoke test | Phase 1 project schema |

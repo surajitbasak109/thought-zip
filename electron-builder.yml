@@ -1,0 +1,15 @@
+appId: com.thoughtzip.desktop
+productName: Thoughtzip
+npmRebuild: false
+directories:
+  output: release
+files:
+  - dist/electron/**/*
+  - dist/renderer/**/*
+linux:
+  category: Utility
+  target:
+    - AppImage
+    - deb
+deb:
+  maintainer: Thoughtzip <maintainers@thoughtzip.invalid>
