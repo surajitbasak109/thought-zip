@@ -1,4 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import {
   _electron as electron,
   expect,
@@ -6,6 +8,7 @@ import {
   type ElectronApplication,
 } from "@playwright/test";
 import { getLanguagePreset } from "../../src/core/language-presets.js";
+import { projectSchema } from "../../src/core/project.js";
 
 const test = base.extend<{ desktop: ElectronApplication }>({
   desktop: async ({}, use) => {
@@ -42,6 +45,30 @@ test("the planner validates and saves a Topic name", async ({
   await expect(
     page.getByRole("heading", { name: "Project planner" }),
   ).toBeVisible();
+  await page.getByText("Requirements", { exact: true }).click();
+  await expect(page.getByLabel("Language", { exact: true })).toHaveValue(
+    "javascript",
+  );
+  await expect(page.getByLabel("Runtime", { exact: true })).toHaveValue("node");
+  await expect(page.getByLabel("Package manager", { exact: true })).toHaveValue(
+    "pnpm",
+  );
+  await expect(page.getByLabel("Package name", { exact: true })).toHaveValue(
+    "app",
+  );
+  await expect(page.getByLabel("Linux", { exact: true })).toBeChecked();
+  await page.getByText("Help tree", { exact: true }).click();
+  await expect(
+    page.getByText("Directory structure describes folders and files to create"),
+  ).toBeVisible();
+  await page.getByText("View project JSON", { exact: true }).click();
+  const preview = projectSchema.parse(
+    JSON.parse(
+      (await page.getByLabel("Project JSON preview").textContent()) ?? "",
+    ),
+  );
+  expect(preview.topicName).toBe("Untitled project");
+  expect(preview.technology?.stack.runtime).toBe("node");
   await expect
     .poll(() =>
       app.evaluate(({ BrowserWindow }) =>
@@ -95,6 +122,27 @@ test("the planner validates and saves a Topic name", async ({
   expect(JSON.parse(await readFile(projectPath, "utf8"))).toEqual({
     schemaVersion: 1,
     topicName: "Garden planner",
+    technology: {
+      stack: {
+        language: "javascript",
+        runtime: "node",
+        packageManager: "pnpm",
+        framework: null,
+        packages: [{ name: "app", libs: [], plugins: [] }],
+        tools: ["ESLint", "Prettier"],
+        platforms: ["desktop"],
+        supportedOs: ["linux"],
+        directoryStructure: [
+          { type: "file", name: "README.md" },
+          { type: "file", name: "package.json" },
+          {
+            type: "directory",
+            name: "src",
+            children: [{ type: "file", name: "index.js" }],
+          },
+        ],
+      },
+    },
   });
   expect((await readdir(directory)).sort()).toEqual([
     "blocked.json",
@@ -161,18 +209,21 @@ test("a saved project restores all planner answers", async ({
   const sections = [
     "Idea",
     "Onboarding files",
-    "Technology stack",
+    "Requirements",
     "Product catalog",
     "Assistant conversations",
   ];
   for (const title of sections) {
     await page.getByText(title, { exact: true }).click();
   }
-  await page.getByRole("button", { name: /Add tool/ }).click();
-  await page.getByRole("button", { name: /Add platform/ }).click();
-  await page.getByRole("button", { name: /Add package/ }).click();
-  await page.getByRole("button", { name: /Add library/ }).click();
-  await page.getByRole("button", { name: /Add plugin/ }).click();
+  await page
+    .getByRole("button", { name: /Add library/ })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /Add plugin/ })
+    .first()
+    .click();
   await page.getByRole("button", { name: /Add product/ }).click();
   await page.getByRole("button", { name: /Add feature/ }).click();
   await page.getByRole("button", { name: /Add conversation/ }).click();
@@ -195,14 +246,10 @@ test("a saved project restores all planner answers", async ({
     },
   ];
   const presetAnswers = {
-    Language: "javascript",
-    Runtime: "node",
-    "Package manager": "pnpm",
-    "Tool 1": "ESLint",
-    "Platform 1": "desktop",
     "Package name": "app",
     "Library 1": "zod",
   };
+  await page.getByRole("checkbox", { name: "No framework" }).uncheck();
   for (const [label, value] of Object.entries({
     ...presetAnswers,
     Framework: "React",
@@ -240,8 +287,10 @@ test("a saved project restores all planner answers", async ({
     await page.getByLabel(label, { exact: true }).fill(value);
   }
   const candidateAnswers = { ...typedAnswers, ...presetAnswers };
-  await expect(page.getByText("current-plan.md")).toBeVisible();
-  await expect(page.getByText("PROGRESS.md")).toBeVisible();
+  await expect(
+    page.getByText("current-plan.md", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("PROGRESS.md", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("checkbox", { name: "Existing project plan" }),
   ).toBeChecked();
@@ -282,7 +331,7 @@ test("a saved project restores all planner answers", async ({
         packages: [
           { name: "app", libs: ["zod"], plugins: ["custom-build-plugin"] },
         ],
-        tools: ["ESLint"],
+        tools: ["ESLint", "Prettier"],
         platforms: ["desktop"],
         supportedOs: ["linux", "windows11"],
         directoryStructure,
@@ -347,8 +396,10 @@ test("a saved project restores all planner answers", async ({
   await expect(
     page.getByRole("checkbox", { name: "AGENTS.md instructions" }),
   ).toBeChecked();
-  await expect(page.getByText("current-plan.md")).toBeVisible();
-  await expect(page.getByText("PROGRESS.md")).toBeVisible();
+  await expect(
+    page.getByText("current-plan.md", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("PROGRESS.md", { exact: true })).toBeVisible();
   for (const [label, value] of Object.entries(candidateAnswers)) {
     await expect(page.getByLabel(label, { exact: true })).toHaveValue(value);
   }
@@ -388,7 +439,7 @@ test("language presets populate the stack and PHP can save a secondary runtime",
   }, projectPath);
 
   await page.getByLabel("Topic name").fill("Example Laravel app");
-  await page.getByText("Technology stack", { exact: true }).click();
+  await page.getByText("Requirements", { exact: true }).click();
   const language = page.getByRole("combobox", {
     name: "Choose a preset for language",
   });
@@ -475,8 +526,134 @@ test("language presets populate the stack and PHP can save a secondary runtime",
   await page.reload();
   await page.getByRole("button", { name: "Open project" }).click();
   await expect(page.getByRole("status")).toHaveText("Opened php-project.json.");
-  await page.getByText("Technology stack", { exact: true }).click();
+  await page.getByText("Requirements", { exact: true }).click();
   await expect(secondary).toHaveValue("node");
+});
+
+test("generates both ZIP layouts and exports conversations in four formats", async ({
+  desktop,
+}, testInfo) => {
+  const page = await desktop.firstWindow();
+  const projectZip = testInfo.outputPath("garden-planner.zip");
+  const directoryZip = testInfo.outputPath("current-directory.zip");
+  const jsonPath = testInfo.outputPath("conversations.json");
+  const xmlPath = testInfo.outputPath("conversations.xml");
+  const htmlPath = testInfo.outputPath("conversations.html");
+  const pdfPath = testInfo.outputPath("conversations.pdf");
+  const paths = [
+    projectZip,
+    directoryZip,
+    jsonPath,
+    xmlPath,
+    htmlPath,
+    pdfPath,
+  ];
+  const layouts = [0, 1];
+  await mkdir(testInfo.outputDir, { recursive: true });
+  await desktop.evaluate(
+    ({ dialog }, { paths, layouts }) => {
+      dialog.showSaveDialog = async () => {
+        const filePath = paths.shift();
+        return filePath
+          ? { canceled: false, filePath }
+          : { canceled: true, filePath: "" };
+      };
+      dialog.showMessageBox = async () => ({
+        response: layouts.shift() ?? 0,
+        checkboxChecked: false,
+      });
+    },
+    { paths, layouts },
+  );
+
+  await page.getByLabel("Topic name").fill("Garden Planner");
+  await page.getByText("Assistant conversations", { exact: true }).click();
+  await page.getByRole("button", { name: /Add conversation/ }).click();
+  const conversation =
+    "User: <script>alert('hi')</script>\nAssistant: Keep notes.";
+  await page.getByLabel("Conversation 1", { exact: true }).fill(conversation);
+
+  await page.getByRole("button", { name: "Generate ZIP" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Created garden-planner.zip.",
+  );
+  const projectEntries = execFileSync("unzip", ["-Z1", projectZip], {
+    encoding: "utf8",
+  }).split("\n");
+  expect(projectEntries).toContain("garden-planner/README.md");
+  expect(projectEntries).toContain("garden-planner/project.json");
+  expect(projectEntries).toContain("garden-planner/PLAN.md");
+  expect(projectEntries).toContain("garden-planner/src/index.js");
+  expect(projectEntries).toContain(
+    "garden-planner/conversations/conversations.pdf",
+  );
+  expect(
+    execFileSync(
+      "unzip",
+      ["-p", projectZip, "garden-planner/conversations/conversations.html"],
+      { encoding: "utf8" },
+    ),
+  ).toContain("&lt;script&gt;");
+  expect(
+    execFileSync("unzip", [
+      "-p",
+      projectZip,
+      "garden-planner/conversations/conversations.pdf",
+    ])
+      .subarray(0, 5)
+      .toString(),
+  ).toBe("%PDF-");
+  const folderExtraction = testInfo.outputPath("folder-extraction");
+  await mkdir(folderExtraction, { recursive: true });
+  execFileSync("unzip", ["-q", projectZip, "-d", folderExtraction]);
+  expect(
+    await readFile(
+      join(folderExtraction, "garden-planner/project.json"),
+      "utf8",
+    ),
+  ).toContain('"topicName": "Garden Planner"');
+
+  await page.getByRole("button", { name: "Generate ZIP" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Created current-directory.zip.",
+  );
+  const flatEntries = execFileSync("unzip", ["-Z1", directoryZip], {
+    encoding: "utf8",
+  }).split("\n");
+  expect(flatEntries).toContain("README.md");
+  expect(flatEntries).toContain("project.json");
+  expect(flatEntries).toContain("src/index.js");
+  expect(flatEntries).not.toContain("garden-planner/README.md");
+  const flatExtraction = testInfo.outputPath("flat-extraction");
+  await mkdir(flatExtraction, { recursive: true });
+  execFileSync("unzip", ["-q", directoryZip, "-d", flatExtraction]);
+  expect(
+    await readFile(join(flatExtraction, "project.json"), "utf8"),
+  ).toContain('"topicName": "Garden Planner"');
+
+  for (const [format, path] of [
+    ["JSON", jsonPath],
+    ["XML", xmlPath],
+    ["HTML", htmlPath],
+    ["PDF", pdfPath],
+  ]) {
+    await page.getByRole("button", { name: `Export ${format}` }).click();
+    await expect(page.getByRole("status")).toHaveText(
+      `Exported conversations.${format.toLowerCase()}.`,
+    );
+    if (format === "PDF") {
+      expect((await readFile(path)).subarray(0, 5).toString()).toBe("%PDF-");
+    } else {
+      const exported = await readFile(path, "utf8");
+      if (format === "JSON") {
+        expect(JSON.parse(exported).conversations[0].text).toBe(conversation);
+      } else if (format === "HTML") {
+        expect(exported).toContain("&lt;script&gt;");
+      } else {
+        expect(exported).toContain("&lt;script&gt;");
+      }
+    }
+  }
 });
 
 test("opening a draft preserves unsaved work until replacement is confirmed", async ({

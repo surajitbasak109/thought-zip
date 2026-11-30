@@ -18,8 +18,8 @@ Last updated: 2026-11-30
 
 ## Status
 
-- **Current phase:** 2. Onboarding (complete)
-- **Next task:** Phase 3. Build the requirements form and defaults
+- **Current phase:** 4. Generator (complete)
+- **Next task:** Phase 4A. Token storage
 - **Blockers:** None
 
 ## Phases
@@ -50,16 +50,20 @@ The planner can attach an existing plan, progress document and `AGENTS.md`. The 
 
 ### 3. Requirements
 
-- [ ] Build the form and defaults
-- [ ] Add the help tree and JSON view
-- [ ] Done when: a blank form produces valid default JSON
+- [x] Build the form and defaults
+- [x] Add the help tree and JSON view
+- [x] Done when: a blank form produces valid default JSON
+
+The Requirements section starts with JavaScript on Node, pnpm, no framework or libraries, an `app` package, ESLint and Prettier, desktop, Linux, and the default `README.md`, `package.json` and `src/index.js` tree. The help tree explains each group, and the JSON preview validates with an `Untitled project` placeholder when Topic name is blank. Saving still requires a Topic name.
 
 ### 4. Generator
 
-- [ ] Generate a zip containing `README.md` and `project.json`
-- [ ] Add the full file tree and both zip layouts
-- [ ] Add the download prompt and JSON, XML, HTML, PDF exports
-- [ ] Done when: both layouts extract correctly with networking off
+- [x] Generate a zip containing `README.md` and `project.json`
+- [x] Add the full file tree and both zip layouts
+- [x] Add the download prompt and JSON, XML, HTML, PDF exports
+- [x] Done when: both layouts extract correctly with networking off
+
+Generate ZIP asks whether to create a project folder or place files in the selected directory, then saves through a native file dialog. The archive includes a README, project and package JSON, planning documents, the requested directory tree, and all four conversation formats when conversations exist. Selected onboarding documents replace the generated PLAN, PROGRESS and AGENTS files. Conversation exports are also available as standalone JSON, XML, HTML and PDF files. Playwright extracted both archive layouts and checked the PDF signature and conversation content without network access.
 
 ### 4A. Token storage
 
@@ -106,3 +110,5 @@ The planner can attach an existing plan, progress document and `AGENTS.md`. The 
 | 2026-11-30 | Added JavaScript, TypeScript, and PHP stack defaults, with starter tools and dependencies and an optional secondary runtime | `pnpm typecheck`, `pnpm lint`, `pnpm test` (23 tests), and `pnpm test:e2e` (4 tests). Verified that edited lists survive a language switch and PHP's secondary runtime survives save and reopen. | Phase 2 onboarding file pickers |
 | 2026-11-30 | Extended automatic stack defaults to all 14 language presets in the planner | `pnpm typecheck`, `pnpm lint`, `pnpm test` (35 tests), and `pnpm test:e2e` (4 tests). The end-to-end test selected all 14 languages. | Phase 2 onboarding file pickers |
 | 2026-11-30 | Added native onboarding file pickers and save/reopen support for plans, progress documents and `AGENTS.md` | `pnpm typecheck`, `pnpm lint`, `pnpm test` (36 tests), and `pnpm exec playwright test` (4 tests). Verified file validation, attachment copies, reopen, overwrite confirmation and all three attachment types. `pnpm build` compiled the app but packaging could not download a tool from GitHub because network access was unavailable. | Phase 3 requirements form |
+| 2026-11-30 | Added requirements defaults, a help tree and a validated project JSON preview | `pnpm typecheck`, `pnpm lint`, `pnpm test` (39 tests), `pnpm run build:app`, and `pnpm exec playwright test` (4 tests). Verified the blank requirements preview parses with the documented defaults and Topic name placeholder; save/reopen and language presets still pass. | Phase 4 zip generation and exports |
+| 2026-11-30 | Added full project ZIP generation and standalone conversation exports in JSON, XML, HTML and PDF | `pnpm typecheck`, `pnpm lint`, `pnpm test` (43 tests), `pnpm run build:app`, and `pnpm exec playwright test` (5 tests). Extracted both ZIP layouts and checked generated files, onboarding replacements and all conversation export formats offline. | Phase 4A token storage |

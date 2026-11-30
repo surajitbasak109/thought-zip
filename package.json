@@ -24,8 +24,10 @@
     "build:electron": "tsc -p tsconfig.electron.json"
   },
   "dependencies": {
+    "fast-xml-parser": "^5.12.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "yazl": "^3.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

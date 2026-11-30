@@ -24,7 +24,7 @@ Thoughtzip is a Linux-first desktop app that turns an idea into a planned projec
 
 ## Stack
 
-The project uses Electron 45, TypeScript, React with Vite and Tailwind CSS, Zod, ESLint, Prettier, Vitest, Playwright, and electron-builder. yazl and fast-xml-parser will be added when their features need them.
+The project uses Electron 45, TypeScript, React with Vite and Tailwind CSS, Zod, yazl, fast-xml-parser, ESLint, Prettier, Vitest, Playwright, and electron-builder.
 
 Supporting dependencies include React DOM, the Vite plugins for React and Tailwind, Node and React type declarations, and typescript-eslint.
 
@@ -54,11 +54,11 @@ The Linux packages use placeholder homepage and maintainer contact metadata. Rep
 src/
 ├── main/       # Electron window and native project and onboarding file dialogs
 ├── preload/    # Sandboxed bridge for project files, imports and onboarding pickers
-├── renderer/   # React planner form, reusable fields and Tailwind entry point
-└── core/       # Project schema, inferred types, file collection and IPC contracts
+├── renderer/   # React planner, reusable fields, requirements help and JSON view
+└── core/       # Project schema, defaults, ZIP contents, exports and IPC contracts
 tests/
 ├── unit/       # Vitest tests for the project schema and window security settings
-└── e2e/        # Playwright planner, onboarding save and reopen flows
+└── e2e/        # Playwright planner, ZIP extraction, exports and reopen flows
 ```
 
 Renderer imports can use `@/` for `src/renderer/` and `@core/` for `src/core/`. Build output goes to `dist/` and `release/`.

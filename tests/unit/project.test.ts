@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import {
   collectProjectFiles,
+  createDefaultProject,
+  createProjectPreview,
   projectSchema,
   type Project,
 } from "../../src/core/project.js";
@@ -9,6 +11,51 @@ const draft = { schemaVersion: 1, topicName: "Garden planner" } as const;
 
 test("accepts a versioned draft containing only the topic name", () => {
   expect(projectSchema.parse(draft)).toEqual(draft);
+});
+
+test("the blank requirements project has valid built-in defaults", () => {
+  const defaults = createDefaultProject();
+  expect(projectSchema.parse(defaults)).toEqual(defaults);
+  expect(defaults.technology?.stack).toMatchObject({
+    language: "javascript",
+    runtime: "node",
+    packageManager: "pnpm",
+    framework: null,
+    packages: [{ name: "app", libs: [], plugins: [] }],
+    tools: ["ESLint", "Prettier"],
+    platforms: ["desktop"],
+    supportedOs: ["linux"],
+    directoryStructure: [
+      { type: "file", name: "README.md" },
+      { type: "file", name: "package.json" },
+      {
+        type: "directory",
+        name: "src",
+        children: [{ type: "file", name: "index.js" }],
+      },
+    ],
+  });
+});
+
+test("the project preview fills unanswered defaults and a placeholder topic", () => {
+  const preview = createProjectPreview({
+    ...draft,
+    topicName: " ",
+    onboarding: {
+      existingPlan: {
+        selected: true,
+        filename: "PLAN.md",
+        content: "Private plan text",
+      },
+    },
+  });
+  expect(projectSchema.parse(preview)).toEqual(preview);
+  expect(preview.topicName).toBe("Untitled project");
+  expect(preview.technology?.stack.runtime).toBe("node");
+  expect(preview.onboarding?.existingPlan).toEqual({
+    selected: true,
+    filename: "PLAN.md",
+  });
 });
 
 test("preserves planner answers through JSON serialization", () => {

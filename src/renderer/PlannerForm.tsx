@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { openProjectResultSchema } from "@core/project-files";
+import type { ConversationExportFormat } from "@core/project-files";
 import { onboardingFileKinds } from "@core/project";
 import { OnboardingFields } from "@/OnboardingFields";
 import {
-  PROJECT_SCHEMA_VERSION,
+  createDefaultProject,
+  createProjectPreview,
   projectSchema,
   type Project,
 } from "@core/project";
@@ -16,17 +18,18 @@ import {
   TextList,
 } from "@/PlannerFields";
 import { TechnologyFields } from "@/TechnologyFields";
+import { RequirementsReference } from "@/RequirementsReference";
+import { ConversationExports } from "@/ConversationExports";
 
 export function PlannerForm() {
-  const [project, setProject] = useState<Project>({
-    schemaVersion: PROJECT_SCHEMA_VERSION,
-    topicName: "",
-  });
+  const [project, setProject] = useState<Project>(() =>
+    createDefaultProject(""),
+  );
   const [directoryText, setDirectoryText] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [pending, setPending] = useState<"save" | "open" | "import" | null>(
-    null,
-  );
+  const [pending, setPending] = useState<
+    "save" | "open" | "import" | "zip" | "export" | null
+  >(null);
   const [feedback, setFeedback] = useState<{
     kind: "invalid-topic" | "error" | "success";
     text: string;
@@ -42,9 +45,7 @@ export function PlannerForm() {
     changed();
   }
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  function validatedProject() {
     let candidate: unknown = project;
     if (directoryText !== null) {
       try {
@@ -62,7 +63,7 @@ export function PlannerForm() {
           kind: "error",
           text: "Enter valid JSON for the directory structure.",
         });
-        return;
+        return null;
       }
     }
 
@@ -81,14 +82,21 @@ export function PlannerForm() {
           text: "Check the directory structure. Use file and directory entries with single names and no parent paths.",
         });
       }
-      return;
+      return null;
     }
+    return parsed.data;
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const candidate = validatedProject();
+    if (!candidate) return;
 
     setPending("save");
     setFeedback(null);
     try {
       const projectToSave: Project = {
-        ...parsed.data,
+        ...candidate,
         onboarding: project.onboarding,
       };
       const filename = await window.thoughtzip.saveProject(projectToSave);
@@ -102,6 +110,52 @@ export function PlannerForm() {
       setFeedback({
         kind: "error",
         text: "Couldn’t save the project. Try saving to another location.",
+      });
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function generateZip() {
+    const candidate = validatedProject();
+    if (!candidate) return;
+    setPending("zip");
+    setFeedback(null);
+    try {
+      const filename = await window.thoughtzip.generateProjectZip({
+        ...candidate,
+        onboarding: project.onboarding,
+      });
+      if (filename) {
+        setDirectoryText(null);
+        setDirty(false);
+        setFeedback({ kind: "success", text: `Created ${filename}.` });
+      }
+    } catch {
+      setFeedback({
+        kind: "error",
+        text: "Couldn’t generate the project ZIP.",
+      });
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function exportConversations(format: ConversationExportFormat) {
+    setPending("export");
+    setFeedback(null);
+    try {
+      const filename = await window.thoughtzip.exportConversations(
+        project.assistantConversations ?? [],
+        format,
+      );
+      if (filename) {
+        setFeedback({ kind: "success", text: `Exported ${filename}.` });
+      }
+    } catch {
+      setFeedback({
+        kind: "error",
+        text: "Couldn’t export the conversations.",
       });
     } finally {
       setPending(null);
@@ -129,7 +183,7 @@ export function PlannerForm() {
         return;
       }
 
-      setProject(result.project);
+      setProject(createProjectPreview(result.project));
       setDirectoryText(null);
       setDirty(false);
       setFeedback({ kind: "success", text: `Opened ${result.filename}.` });
@@ -193,6 +247,14 @@ export function PlannerForm() {
           onClick={open}
         >
           {pending === "open" ? "Opening…" : "Open project"}
+        </button>
+        <button
+          type="button"
+          disabled={pending !== null}
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--green-dark)] px-5 text-sm font-semibold text-white shadow-sm outline-offset-2 transition hover:bg-[var(--green)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:opacity-60"
+          onClick={generateZip}
+        >
+          {pending === "zip" ? "Generating…" : "Generate ZIP"}
         </button>
         <button
           type="submit"
@@ -259,7 +321,7 @@ export function PlannerForm() {
             onChoose={pickOnboardingFile}
           />
         </PlannerSection>
-        <PlannerSection title="Technology stack">
+        <PlannerSection title="Requirements">
           <TechnologyFields
             stack={project.technology?.stack ?? {}}
             onChange={(stack) => update({ technology: { stack } })}
@@ -269,6 +331,7 @@ export function PlannerForm() {
               changed();
             }}
           />
+          <RequirementsReference project={project} />
         </PlannerSection>
         <PlannerSection title="Product catalog">
           <CatalogFields
@@ -293,6 +356,14 @@ export function PlannerForm() {
             }
             multiline
           />
+          {(project.assistantConversations ?? []).some((text) =>
+            text.trim(),
+          ) && (
+            <ConversationExports
+              pending={pending === "export"}
+              onExport={exportConversations}
+            />
+          )}
         </PlannerSection>
       </fieldset>
     </form>

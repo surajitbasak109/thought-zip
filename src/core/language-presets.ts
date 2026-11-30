@@ -225,11 +225,21 @@ export function applyLanguagePreset(stack: Stack, language: string): Stack {
 
   const previous = getLanguagePreset(stack.language);
   const [projectPackage] = stack.packages ?? [];
+  const hasDefaultProjectTools = matchesDefaults(stack.tools ?? [], [
+    "ESLint",
+    "Prettier",
+  ]);
+  const hasDefaultProjectPackage =
+    projectPackage?.name === "app" &&
+    projectPackage.libs.length === 0 &&
+    projectPackage.plugins.length === 0;
   const replaceTools =
     stack.tools === undefined ||
+    hasDefaultProjectTools ||
     (previous && matchesDefaults(stack.tools, previous.tools));
   const replacePackages =
     stack.packages === undefined ||
+    hasDefaultProjectPackage ||
     (previous &&
       stack.packages.length === 1 &&
       projectPackage.name === "app" &&

@@ -107,6 +107,54 @@ export const projectSchema = z.strictObject({
 
 export type Project = z.infer<typeof projectSchema>;
 
+export function createDefaultProject(topicName = "Untitled project"): Project {
+  return {
+    schemaVersion: PROJECT_SCHEMA_VERSION,
+    topicName,
+    technology: {
+      stack: {
+        language: "javascript",
+        runtime: "node",
+        packageManager: "pnpm",
+        framework: null,
+        packages: [{ name: "app", libs: [], plugins: [] }],
+        tools: ["ESLint", "Prettier"],
+        platforms: ["desktop"],
+        supportedOs: ["linux"],
+        directoryStructure: [
+          { type: "file", name: "README.md" },
+          { type: "file", name: "package.json" },
+          {
+            type: "directory",
+            name: "src",
+            children: [{ type: "file", name: "index.js" }],
+          },
+        ],
+      },
+    },
+  };
+}
+
+export function createProjectPreview(project: Project): Project {
+  const defaults = createDefaultProject(
+    project.topicName.trim() ? project.topicName : "Untitled project",
+  );
+  const preview = {
+    ...defaults,
+    ...project,
+    topicName: project.topicName.trim()
+      ? project.topicName
+      : "Untitled project",
+    technology: {
+      stack: {
+        ...defaults.technology!.stack,
+        ...project.technology?.stack,
+      },
+    },
+  };
+  return collectProjectFiles(preview).project;
+}
+
 export function collectProjectFiles(project: Project) {
   const onboarding = project.onboarding;
   const files = [

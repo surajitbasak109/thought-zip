@@ -88,6 +88,8 @@ Supported OS values: `windows11`, `linux`, `mac`. Ubuntu falls under `linux`.
 
 Defaults for blank fields: JavaScript on Node; pnpm; no framework, libraries or plugins; ESLint and Prettier; desktop; Linux; the directory tree above.
 
+The Requirements section starts with these defaults and includes a help tree plus a live project JSON preview. When Topic name is empty, the preview uses `Untitled project` so it remains valid; saving still requires the user to enter a Topic name.
+
 ## Generated zip
 
 ```text
@@ -106,7 +108,9 @@ Defaults for blank fields: JavaScript on Node; pnpm; no framework, libraries or 
     └── index.js
 ```
 
-Files selected during onboarding replace the generated versions. A second layout without the top folder supports "extract into current directory".
+The ZIP uses a sanitized topic name for its top folder. Files selected during onboarding replace the generated `PLAN.md`, `PROGRESS.md` and `AGENTS.md`. A second layout without the top folder supports "extract into current directory". The save dialog asks where to save the ZIP, and the user chooses the folder layout before saving.
+
+When conversations exist, the ZIP includes JSON, XML, HTML and PDF exports in `conversations/`. Each format can also be exported separately from the planner.
 
 The planner saves selected onboarding documents in a sidecar folder named `<project filename>.files/onboarding/<kind>/<filename>`. The project JSON keeps each selection and filename, while the document contents stay in those separate files. Reopening restores the attachment contents for the planner and saving over an existing project or attachment asks for confirmation.
 

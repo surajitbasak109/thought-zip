@@ -3,7 +3,7 @@ import {
   applyLanguagePreset,
   languagePresetNames,
 } from "../../src/core/language-presets.js";
-import { projectSchema } from "../../src/core/project.js";
+import { createDefaultProject, projectSchema } from "../../src/core/project.js";
 
 test.each(["javascript", "typescript"])(
   "%s seeds the Node.js stack",
@@ -33,6 +33,20 @@ test.each(["javascript", "typescript"])(
     });
   },
 );
+
+test("choosing a language replaces the untouched project-wide defaults", () => {
+  const defaults = createDefaultProject().technology!.stack;
+  expect(applyLanguagePreset(defaults, "javascript")).toMatchObject({
+    tools: expect.arrayContaining(["Obsidian", "Claude"]),
+    packages: [
+      {
+        name: "app",
+        libs: expect.arrayContaining(["typescript", "tailwindcss"]),
+        plugins: [],
+      },
+    ],
+  });
+});
 
 test("switching languages refreshes lists that still match the earlier presets", () => {
   const stack = applyLanguagePreset(

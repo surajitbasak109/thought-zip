@@ -5,7 +5,21 @@ export const SAVE_PROJECT_CHANNEL = "project:save";
 export const OPEN_PROJECT_CHANNEL = "project:open";
 export const IMPORT_CONVERSATIONS_CHANNEL = "project:import-conversations";
 export const PICK_ONBOARDING_FILE_CHANNEL = "project:pick-onboarding-file";
+export const GENERATE_PROJECT_ZIP_CHANNEL = "project:generate-zip";
+export const EXPORT_CONVERSATIONS_CHANNEL = "project:export-conversations";
 export const openProjectInputSchema = z.boolean();
+export const zipLayoutSchema = z.enum(["project-folder", "current-directory"]);
+export const conversationExportFormatSchema = z.enum([
+  "json",
+  "xml",
+  "html",
+  "pdf",
+]);
+export const exportConversationsInputSchema = z.strictObject({
+  conversations: z.array(z.string()),
+  format: conversationExportFormatSchema,
+});
+export const fileActionResultSchema = z.union([z.string().min(1), z.null()]);
 export const onboardingFileKindSchema = z.enum([
   "existingPlan",
   "progressDocument",
@@ -23,6 +37,10 @@ export const openProjectResultSchema = z.union([
 ]);
 
 export type OpenProjectResult = z.infer<typeof openProjectResultSchema>;
+export type ZipLayout = z.infer<typeof zipLayoutSchema>;
+export type ConversationExportFormat = z.infer<
+  typeof conversationExportFormatSchema
+>;
 
 export interface ThoughtzipApi {
   saveProject(project: Project): Promise<string | null>;
@@ -33,4 +51,9 @@ export interface ThoughtzipApi {
   pickOnboardingFile(
     kind: z.infer<typeof onboardingFileKindSchema>,
   ): Promise<z.infer<typeof pickOnboardingFileResultSchema>>;
+  generateProjectZip(project: Project): Promise<string | null>;
+  exportConversations(
+    conversations: string[],
+    format: ConversationExportFormat,
+  ): Promise<string | null>;
 }

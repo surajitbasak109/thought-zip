@@ -65,6 +65,14 @@ export function TechnologyFields({
 
   return (
     <>
+      <div>
+        <h2 className="text-lg font-semibold text-[var(--ink)]">
+          Technology stack
+        </h2>
+        <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
+          Choose the technologies and project files your package needs.
+        </p>
+      </div>
       <p className="rounded-xl bg-[var(--mint)] px-4 py-3 text-sm leading-6 text-[var(--green-dark)]">
         Choose a suggestion or enter a custom value.
       </p>
