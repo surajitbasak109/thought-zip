@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow } from "electron";
-import { registerProjectSave } from "./project-save.js";
+import { registerProjectFiles } from "./project-files.js";
 import { windowOptions } from "./window-options.js";
 
 app.on("window-all-closed", () => app.quit());
@@ -24,7 +24,7 @@ async function openWindow() {
     devRendererUrl ?? "../../renderer/index.html",
     import.meta.url,
   ).href;
-  registerProjectSave(window, rendererUrl);
+  registerProjectFiles(window, rendererUrl);
   await window.loadURL(rendererUrl);
 }
 

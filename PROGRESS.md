@@ -18,8 +18,8 @@ Last updated: 2026-11-30
 
 ## Status
 
-- **Current phase:** 1. Planner (in progress)
-- **Next task:** Add the remaining planner fields and reopen support
+- **Current phase:** 1. Planner (complete)
+- **Next task:** Phase 2. Add three checkboxes with file pickers
 - **Blockers:** None
 
 ## Phases
@@ -37,8 +37,8 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 
 - [x] Write the Zod schema for the project JSON
 - [x] Build the planner form, starting with Topic name, and save it
-- [ ] Add the remaining planner fields and reopen support
-- [ ] Done when: a saved project reopens with every answer intact
+- [x] Add the remaining planner fields and reopen support
+- [x] Done when: a saved project reopens with every answer intact
 
 ### 2. Onboarding
 
@@ -99,3 +99,5 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 | 2026-11-30 | Added the versioned Zod schema for planner drafts and project JSON, using the catalog fields and user-supplied conversation text from the plan | `pnpm typecheck`, `pnpm lint`, and `pnpm test` (18 tests) | Topic name form and save |
 | 2026-11-30 | Added the Topic name form and native save dialog for a versioned JSON draft | `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`. Playwright also checked validation, cancellation, failed writes, and the resulting JSON in the packaged AppImage. | Remaining planner fields and reopen |
 | 2026-11-30 | Documented planned token storage, local Ollama drafts, and opening generated folders in VS Code | Compared the updated requirements with the repository docs and checked phase and security rules for consistency | Remaining planner fields and reopen |
+| 2026-11-30 | Completed the planner fields, text conversation import, and reopening saved project JSON | `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`. Playwright also verified exact save and reopen, earlier drafts, invalid files, and unsaved changes in the packaged AppImage. | Phase 2 onboarding file pickers |
+| 2026-11-30 | Added offline technology presets with editable values for the planner | `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm test:e2e`. Playwright selected presets in every category and verified that a custom plugin and selected values survived save and reopen. | Phase 2 onboarding file pickers |

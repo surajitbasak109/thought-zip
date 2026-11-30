@@ -1,4 +1,4 @@
-import type { ThoughtzipApi } from "@core/project-save";
+import type { ThoughtzipApi } from "@core/project-files";
 
 declare global {
   interface Window {

@@ -18,7 +18,7 @@ A Linux-first desktop app that turns an idea into a planned project folder, deli
 
 ## User flow and screens
 
-A Save action keeps work on disk along the way.
+Save writes the draft to a JSON file. Open project reloads the answers and asks before discarding unsaved edits.
 
 1. **Project planner:** topic name, why the idea came (optional), when it came, how it came, technology stack, product catalog, assistant conversations. "How" covers the problem, the hard and medium solutions found, and the easiest hybrid solution with its implementation strategy.
 2. **Onboarding:** three checkboxes (existing plan, progress document, AGENTS.md). A checked box shows a file picker. Save button.
@@ -79,6 +79,8 @@ Output: a project zip. The user is asked whether to download it.
 ```
 
 A planner draft requires a nonblank topic name and `schemaVersion`. Other answers can be added as planning progresses. Assistant conversations are stored as text supplied by the user.
+
+The technology stack includes built-in presets for languages, runtimes, package managers, frameworks, project package names, libraries, plugins, tools, and platforms. The planner saves the selected or custom values as text. Presets are available offline.
 
 Supported OS values: `windows11`, `linux`, `mac`. Ubuntu falls under `linux`.
 
@@ -151,7 +153,7 @@ The original core scope is estimated at roughly nine weeks of near full-time wor
 | --- | --- |
 | What does the Component Builder Generator take in and produce? | Placeholder only in version 1 |
 | What is the email account used for? | Deferred to phase 6 |
-| Where do assistant conversations come from? | User imports or pastes them |
+| Where do assistant conversations come from? | User pastes them or imports UTF-8 text and Markdown files |
 | What fields does the product catalog need? | Name, description, features, status |
 | What does the second Submit button do? | Generates the zip |
 | Is the app free apart from the locked feature? | Yes |

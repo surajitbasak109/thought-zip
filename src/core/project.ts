@@ -37,6 +37,8 @@ const packageEntry = z.strictObject({
   plugins: z.array(z.string()),
 });
 
+export const supportedOsSchema = z.enum(["windows11", "linux", "mac"]);
+
 const technologyStack = z
   .strictObject({
     language: z.string(),
@@ -46,7 +48,7 @@ const technologyStack = z
     packages: z.array(packageEntry),
     tools: z.array(z.string()),
     platforms: z.array(z.string()),
-    supportedOs: z.array(z.enum(["windows11", "linux", "mac"])),
+    supportedOs: z.array(supportedOsSchema),
     directoryStructure: z.array(directoryEntry),
   })
   .partial();

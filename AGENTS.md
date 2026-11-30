@@ -43,7 +43,7 @@ Use pnpm only and keep `pnpm-lock.yaml` in sync with `package.json`. The develop
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint and Prettier check |
 | `pnpm test` | Vitest |
-| `pnpm test:e2e` | Build the app and test the planner save flow with Playwright and a desktop display |
+| `pnpm test:e2e` | Build the app and test saving and reopening planner projects with Playwright and a desktop display |
 | `pnpm build` | Build the Linux AppImage and .deb in `release/` |
 
 The Linux packages use placeholder homepage and maintainer contact metadata. Replace these with project details before a public release.
@@ -52,13 +52,13 @@ The Linux packages use placeholder homepage and maintainer contact metadata. Rep
 
 ```text
 src/
-├── main/       # Electron window and native project save
-├── preload/    # Sandboxed project save bridge
+├── main/       # Electron window and native project file dialogs
+├── preload/    # Sandboxed bridge for project files and conversation imports
 ├── renderer/   # React planner form and Tailwind entry point
-└── core/       # Project JSON schema, inferred types, and save API contract
+└── core/       # Project JSON schema, inferred types, and project file API contract
 tests/
 ├── unit/       # Vitest tests for the project schema and window security settings
-└── e2e/        # Playwright planner save flow
+└── e2e/        # Playwright planner save and reopen flows
 ```
 
 Renderer imports can use `@/` for `src/renderer/` and `@core/` for `src/core/`. Build output goes to `dist/` and `release/`.
