@@ -1,4 +1,18 @@
-# AGENTS.md: Thoughtzip
+---
+title: Agents
+puppeteer:
+  format: A4
+  scale: 0.85
+  printBackground: true
+  margin:
+    top: 20mm
+    bottom: 15mm
+    left: 15mm
+    right: 15mm
+  displayHeaderFooter: true
+  headerTemplate: "<div></div>"
+  footerTemplate: "<div></div>"
+---
 
 Thoughtzip is a Linux-first desktop app that turns an idea into a planned project folder, delivered as a zip.
 

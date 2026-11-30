@@ -1,4 +1,18 @@
-# PROGRESS: Thoughtzip
+---
+title: PROGRESS: Thoughtzip
+puppeteer:
+  format: A4
+  scale: 0.85
+  printBackground: true
+  margin:
+    top: 20mm
+    bottom: 15mm
+    left: 15mm
+    right: 15mm
+  displayHeaderFooter: true
+  headerTemplate: "<div></div>"
+  footerTemplate: "<div></div>"
+---
 
 Last updated: 2026-11-30
 
@@ -11,6 +25,7 @@ Last updated: 2026-11-30
 ## Phases
 
 ### 0. Setup
+
 - [x] Create the repository and pnpm project
 - [x] Add Electron, TypeScript, React and Vite
 - [x] Add ESLint, Prettier, Vitest and Playwright
@@ -19,22 +34,26 @@ Last updated: 2026-11-30
 The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandboxing enabled in the Playwright launch. The host lacks FUSE, so the test used `APPIMAGE_EXTRACT_AND_RUN=1`. The x64 .deb built successfully and its package metadata was verified with `dpkg-deb --info`.
 
 ### 1. Planner
+
 - [x] Write the Zod schema for the project JSON
 - [x] Build the planner form, starting with Topic name, and save it
 - [ ] Add the remaining planner fields and reopen support
 - [ ] Done when: a saved project reopens with every answer intact
 
 ### 2. Onboarding
+
 - [ ] Add three checkboxes with file pickers
 - [ ] Add Save
 - [ ] Done when: selected files are validated and attached
 
 ### 3. Requirements
+
 - [ ] Build the form and defaults
 - [ ] Add the help tree and JSON view
 - [ ] Done when: a blank form produces valid default JSON
 
 ### 4. Generator
+
 - [ ] Generate a zip containing `README.md` and `project.json`
 - [ ] Add the full file tree and both zip layouts
 - [ ] Add the download prompt and JSON, XML, HTML, PDF exports
@@ -57,6 +76,7 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 - [ ] Verify the core workflow works without VS Code installed
 
 ### 5. Release
+
 - [ ] Add the Ready screen and locked feature card
 - [ ] Package AppImage and .deb
 - [ ] Done when: a clean Linux machine completes the core flow without Ollama or VS Code
