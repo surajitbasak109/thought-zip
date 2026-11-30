@@ -43,6 +43,7 @@ const technologyStack = z
   .strictObject({
     language: z.string(),
     runtime: z.string(),
+    secondaryRuntime: z.string(),
     packageManager: z.string(),
     framework: z.string().nullable(),
     packages: z.array(packageEntry),

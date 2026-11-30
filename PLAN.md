@@ -82,6 +82,8 @@ A planner draft requires a nonblank topic name and `schemaVersion`. Other answer
 
 The technology stack includes built-in presets for languages, runtimes, package managers, frameworks, project package names, libraries, plugins, tools, and platforms. The planner saves the selected or custom values as text. Presets are available offline.
 
+Every language in the picker starts with a runtime, package manager, framework, tools, and dependencies. JavaScript and TypeScript start with Node.js, pnpm, and React, with npm available in the package manager picker. PHP starts with PHP Server, Composer, and Laravel, with pnpm and npm also available. PHP can save a separate optional secondary runtime such as Node.js. Dependencies appear under the project package's Libraries. Switching presets refreshes starter lists that still match the earlier preset and keeps edited lists.
+
 Supported OS values: `windows11`, `linux`, `mac`. Ubuntu falls under `linux`.
 
 Defaults for blank fields: JavaScript on Node; pnpm; no framework, libraries or plugins; ESLint and Prettier; desktop; Linux; the directory tree above.

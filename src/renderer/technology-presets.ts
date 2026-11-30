@@ -1,20 +1,4 @@
 export const technologyPresets = {
-  language: [
-    "javascript",
-    "typescript",
-    "python",
-    "rust",
-    "go",
-    "java",
-    "kotlin",
-    "c#",
-    "c",
-    "c++",
-    "swift",
-    "dart",
-    "ruby",
-    "php",
-  ],
   runtime: [
     "node",
     "deno",
@@ -93,6 +77,8 @@ export const technologyPresets = {
     "eslint-plugin-react-hooks",
   ],
   tool: [
+    "Brave",
+    "Chrome",
     "Git",
     "Vite",
     "ESLint",

@@ -1,15 +1,37 @@
 import type { Project } from "@core/project";
 import { supportedOsSchema } from "@core/project";
+import {
+  applyLanguagePreset,
+  getLanguagePreset,
+  languagePresetNames,
+} from "@core/language-presets";
 import { secondaryButton, TextField, TextList } from "@/PlannerFields";
 import { technologyPresets } from "@/technology-presets";
 
 type Stack = NonNullable<Project["technology"]>["stack"];
 
 const textFields = [
-  ["language", "Language"],
   ["runtime", "Runtime"],
   ["packageManager", "Package manager"],
 ] as const;
+
+const languageLabels = {
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+  python: "Python",
+  rust: "Rust",
+  go: "Go",
+  java: "Java",
+  kotlin: "Kotlin",
+  "c#": "C#",
+  c: "C",
+  "c++": "C++",
+  swift: "Swift",
+  dart: "Dart",
+  ruby: "Ruby",
+  php: "PHP",
+};
+const runtimeLabels = { node: "Node.js" };
 
 const operatingSystemLabels = {
   windows11: "Windows 11",
@@ -30,6 +52,16 @@ export function TechnologyFields({
 }) {
   const packages = stack.packages ?? [];
   const selectedOs = stack.supportedOs ?? [];
+  const languagePreset = getLanguagePreset(stack.language);
+  const libraryPresets = languagePreset
+    ? [...languagePreset.libraries, ...languagePreset.extraLibraries]
+    : technologyPresets.library;
+  const toolPresets = [
+    ...new Set([...(languagePreset?.tools ?? []), ...technologyPresets.tool]),
+  ];
+  const showSecondaryRuntime =
+    stack.language?.trim().toLowerCase() === "php" ||
+    Boolean(stack.secondaryRuntime);
 
   return (
     <>
@@ -37,19 +69,44 @@ export function TechnologyFields({
         Choose a preset or enter your own value.
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          label="Language"
+          value={stack.language}
+          presets={languagePresetNames}
+          presetLabels={languageLabels}
+          onChange={(language) => onChange({ ...stack, language })}
+          onPresetChange={(language) =>
+            onChange(applyLanguagePreset(stack, language))
+          }
+        />
         {textFields.map(([key, label]) => (
           <TextField
             key={key}
             label={label}
             value={stack[key]}
-            presets={technologyPresets[key]}
+            presets={languagePreset?.[key] ?? technologyPresets[key]}
+            presetLabels={key === "runtime" ? runtimeLabels : undefined}
             onChange={(value) => onChange({ ...stack, [key]: value })}
           />
         ))}
+        {showSecondaryRuntime && (
+          <TextField
+            label="Secondary runtime (optional)"
+            value={stack.secondaryRuntime}
+            presets={["node"]}
+            presetLabels={runtimeLabels}
+            onChange={(secondaryRuntime) =>
+              onChange({
+                ...stack,
+                secondaryRuntime: secondaryRuntime || undefined,
+              })
+            }
+          />
+        )}
         <TextField
           label="Framework"
           value={stack.framework ?? undefined}
-          presets={technologyPresets.framework}
+          presets={languagePreset?.framework ?? technologyPresets.framework}
           disabled={stack.framework === null}
           onChange={(framework) => onChange({ ...stack, framework })}
         />
@@ -71,7 +128,7 @@ export function TechnologyFields({
         label="Tools"
         itemLabel="Tool"
         values={stack.tools}
-        presets={technologyPresets.tool}
+        presets={toolPresets}
         onChange={(tools) => onChange({ ...stack, tools })}
       />
       <TextList
@@ -129,7 +186,7 @@ export function TechnologyFields({
               label="Libraries"
               itemLabel="Library"
               values={entry.libs}
-              presets={technologyPresets.library}
+              presets={libraryPresets}
               onChange={(libs) => update({ ...entry, libs })}
             />
             <TextList

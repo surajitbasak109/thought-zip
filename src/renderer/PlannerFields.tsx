@@ -17,6 +17,8 @@ export function TextField({
   errorId,
   hint,
   presets,
+  presetLabels,
+  onPresetChange = onChange,
 }: {
   label: string;
   value?: string;
@@ -27,6 +29,8 @@ export function TextField({
   errorId?: string;
   hint?: string;
   presets?: readonly string[];
+  presetLabels?: Readonly<Record<string, string>>;
+  onPresetChange?: (value: string) => void;
 }) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
@@ -67,14 +71,14 @@ export function TextField({
             className="mt-1.5 max-w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-teal-700 disabled:opacity-60"
             disabled={disabled}
             value=""
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => onPresetChange(event.target.value)}
           >
             <option value="" disabled>
               Choose preset
             </option>
             {presets.map((preset) => (
               <option key={preset} value={preset}>
-                {preset}
+                {presetLabels?.[preset] ?? preset}
               </option>
             ))}
           </select>

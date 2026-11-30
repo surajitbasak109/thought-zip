@@ -5,6 +5,7 @@ import {
   test as base,
   type ElectronApplication,
 } from "@playwright/test";
+import { getLanguagePreset } from "../../src/core/language-presets.js";
 
 const test = base.extend<{ desktop: ElectronApplication }>({
   desktop: async ({}, use) => {
@@ -279,6 +280,112 @@ test("a saved project restores all planner answers", async ({
   await save.click();
   await expect(page.getByRole("status")).toHaveText("Saved second.json.");
   expect(JSON.parse(await readFile(secondSave, "utf8"))).toEqual(saved);
+});
+
+test("language presets populate the stack and PHP can save a secondary runtime", async ({
+  desktop,
+}, testInfo) => {
+  const page = await desktop.firstWindow();
+  const projectPath = testInfo.outputPath("php-project.json");
+  await mkdir(testInfo.outputDir, { recursive: true });
+  await desktop.evaluate(({ dialog }, filePath) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+    dialog.showOpenDialog = async () => ({
+      canceled: false,
+      filePaths: [filePath],
+    });
+  }, projectPath);
+
+  await page.getByLabel("Topic name").fill("Example Laravel app");
+  await page.getByText("Technology stack", { exact: true }).click();
+  const language = page.getByRole("combobox", {
+    name: "Choose a preset for language",
+  });
+  await language.selectOption({ label: "JavaScript" });
+  await expect(page.getByLabel("Runtime", { exact: true })).toHaveValue("node");
+  await expect(page.getByLabel("Package manager", { exact: true })).toHaveValue(
+    "pnpm",
+  );
+  await expect(page.getByLabel("Framework", { exact: true })).toHaveValue(
+    "React",
+  );
+  await expect(page.getByLabel("Tool 1", { exact: true })).toHaveValue(
+    "Obsidian",
+  );
+  await expect(page.getByLabel("Library 4", { exact: true })).toHaveValue(
+    "tailwindcss",
+  );
+
+  await language.selectOption({ label: "TypeScript" });
+  await expect(page.getByLabel("Runtime", { exact: true })).toHaveValue("node");
+
+  const additionalOptions = await language
+    .locator(
+      'option:not([disabled]):not([value="javascript"]):not([value="typescript"]):not([value="php"])',
+    )
+    .evaluateAll((options) =>
+      options.map((option) => (option as HTMLOptionElement).value),
+    );
+  expect(additionalOptions).toHaveLength(11);
+  for (const option of additionalOptions) {
+    const preset = getLanguagePreset(option)!;
+    await language.selectOption(option);
+    await expect(page.getByLabel("Runtime", { exact: true })).toHaveValue(
+      preset.runtime[0],
+    );
+    await expect(
+      page.getByLabel("Package manager", { exact: true }),
+    ).toHaveValue(preset.packageManager[0]);
+    await expect(page.getByLabel("Framework", { exact: true })).toHaveValue(
+      preset.framework[0],
+    );
+    await expect(page.getByLabel("Library 1", { exact: true })).toHaveValue(
+      preset.libraries[0],
+    );
+  }
+
+  await language.selectOption({ label: "PHP" });
+  await expect(page.getByLabel("Runtime", { exact: true })).toHaveValue(
+    "PHP Server",
+  );
+  await expect(page.getByLabel("Package manager", { exact: true })).toHaveValue(
+    "Composer",
+  );
+  await expect(page.getByLabel("Framework", { exact: true })).toHaveValue(
+    "Laravel",
+  );
+  await expect(page.getByLabel("Library 2", { exact: true })).toHaveValue(
+    "nuwave/lighthouse",
+  );
+  await expect(page.getByLabel("Tool 10", { exact: true })).toHaveValue(
+    "MySQL",
+  );
+  const secondary = page.getByLabel("Secondary runtime (optional)", {
+    exact: true,
+  });
+  await expect(secondary).toHaveValue("");
+  await page
+    .getByRole("combobox", {
+      name: "Choose a preset for secondary runtime (optional)",
+    })
+    .selectOption({ label: "Node.js" });
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved php-project.json.");
+  expect(JSON.parse(await readFile(projectPath, "utf8"))).toMatchObject({
+    technology: {
+      stack: {
+        language: "php",
+        runtime: "PHP Server",
+        secondaryRuntime: "node",
+      },
+    },
+  });
+
+  await page.reload();
+  await page.getByRole("button", { name: "Open project" }).click();
+  await expect(page.getByRole("status")).toHaveText("Opened php-project.json.");
+  await page.getByText("Technology stack", { exact: true }).click();
+  await expect(secondary).toHaveValue("node");
 });
 
 test("opening a draft preserves unsaved work until replacement is confirmed", async ({
