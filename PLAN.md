@@ -51,6 +51,7 @@ Output: a project zip. The user is asked whether to download it.
 ```json
 {
   "schemaVersion": 1,
+  "topicName": "Example project",
   "technology": {
     "stack": {
       "language": "javascript",
@@ -74,6 +75,8 @@ Output: a project zip. The user is asked whether to download it.
   }
 }
 ```
+
+A planner draft requires a nonblank topic name and `schemaVersion`. Other answers can be added as planning progresses. Assistant conversations are stored as text supplied by the user.
 
 Supported OS values: `windows11`, `linux`, `mac`. Ubuntu falls under `linux`.
 
