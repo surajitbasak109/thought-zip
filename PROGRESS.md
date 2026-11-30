@@ -40,10 +40,26 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 - [ ] Add the download prompt and JSON, XML, HTML, PDF exports
 - [ ] Done when: both layouts extract correctly with networking off
 
+### 4A. Token storage
+
+- [ ] Store a user-supplied AI API token with asynchronous safeStorage and a memory-only fallback for `basic_text`
+- [ ] Verify the renderer receives only token presence and the storage flow makes no API calls
+
+### 4B. Local AI drafts
+
+- [ ] Generate a draft through the user's local Ollama from the main process
+- [ ] Preview the draft and save only after approval
+- [ ] Verify the flow works with a local model and internet access disabled
+
+### 4C. Open in VS Code
+
+- [ ] Open the generated folder in VS Code via `execFile` with an argument array
+- [ ] Verify the core workflow works without VS Code installed
+
 ### 5. Release
 - [ ] Add the Ready screen and locked feature card
 - [ ] Package AppImage and .deb
-- [ ] Done when: a clean Linux machine completes the whole flow
+- [ ] Done when: a clean Linux machine completes the core flow without Ollama or VS Code
 
 ## Open decisions
 
@@ -62,3 +78,4 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 | 2026-11-30 | Initialized Git and pnpm, added the empty Electron/React shell, and built AppImage and .deb packages | `pnpm dev` (X11), `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`, `pnpm build`, and the packaged AppImage window smoke test | Phase 1 project schema |
 | 2026-11-30 | Added the versioned Zod schema for planner drafts and project JSON, using the catalog fields and user-supplied conversation text from the plan | `pnpm typecheck`, `pnpm lint`, and `pnpm test` (18 tests) | Topic name form and save |
 | 2026-11-30 | Added the Topic name form and native save dialog for a versioned JSON draft | `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`, and `pnpm build`. Playwright also checked validation, cancellation, failed writes, and the resulting JSON in the packaged AppImage. | Remaining planner fields and reopen |
+| 2026-11-30 | Documented planned token storage, local Ollama drafts, and opening generated folders in VS Code | Compared the updated requirements with the repository docs and checked phase and security rules for consistency | Remaining planner fields and reopen |

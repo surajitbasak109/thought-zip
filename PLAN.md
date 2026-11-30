@@ -4,15 +4,17 @@ As of 2026-11-30. Working title in the original draft: "Software Builder GUI".
 
 ## Overview
 
-A Linux-first desktop app that turns an idea into a planned project folder, delivered as a zip. Version 1 works without any account. AI and subscription features come later.
+A Linux-first desktop app that turns an idea into a planned project folder, delivered as a zip. Version 1 works without an account and includes optional integrations for local AI and VS Code. External AI calls and subscriptions come later.
 
 | In version 1 | Later |
 | --- | --- |
 | Project planner screen | Email account connection |
-| Onboarding with existing plan, progress and agent files | AI provider API tokens |
+| Onboarding with existing plan, progress and agent files | External AI provider calls |
 | Requirements page with defaults | Subscriptions |
 | Zip generation and extraction guidance | Application Components Builder Generator with AI |
 | Conversation export: JSON, XML, HTML, PDF | Other free tools |
+| Storage for a user-supplied AI API token | |
+| Optional local Ollama drafts and opening generated folders in VS Code | |
 
 ## User flow and screens
 
@@ -104,25 +106,31 @@ Files selected during onboarding replace the generated versions. A second layout
 
 ## Online, offline and security
 
-| Capability | Offline | Online |
+| Capability | Without internet | With internet |
 | --- | --- | --- |
 | Fill forms and save | Yes | Yes |
 | Create directories and zip, then ask to download | Yes | Yes |
 | Connect email account | No | Yes |
-| Connect AI API token | No | Yes |
+| Store an AI API token | Yes | Yes |
+| Preview a draft with the user's local Ollama instance | Yes, with Ollama and a local model | Yes, with Ollama and a local model |
+| Open a generated folder in VS Code | Yes, with VS Code installed | Yes, with VS Code installed |
+| Call external AI providers | No | Later |
 | Locked feature | No | Subscribers only |
 
 - Run the interface sandboxed, with context isolation on and Node integration off.
 - Encrypt tokens with Electron's asynchronous safeStorage API.
 - On Linux without a secret store, stored items are effectively unprotected. Detect this, warn the user, and keep the token for the session only.
-- Never write tokens into project files, exports or the zip.
-- Reject file names containing `..` or absolute paths when building the zip.
+- Keep stored token values in the main process. The renderer receives only whether a token exists. Keep tokens out of logs, project files, exports and zips.
+- Reject absolute paths and `..` in zip entries and generated paths relative to the output directory. An absolute destination the user selects in a native file dialog is valid.
+- Confirm before overwriting existing user files.
+- Contact only the user's own Ollama instance at `http://localhost:11434` from the main process. The user installs Ollama and on-device models separately. Preview the draft and save it only after the user approves.
+- Open the generated folder in the user's installed VS Code via `execFile` with an argument array.
 
 The locked feature is a disabled card with a "Connect your account" prompt in version 1. When built, a server must check the subscription.
 
 ## Build phases
 
-About 9 weeks for one developer: a rough estimate assuming near full-time work.
+The original core scope is estimated at roughly nine weeks of near full-time work. Phases 4A–4C are pending estimates.
 
 | Phase | Weeks | Work | Done when |
 | --- | --- | --- | --- |
@@ -131,8 +139,11 @@ About 9 weeks for one developer: a rough estimate assuming near full-time work.
 | 2. Onboarding | 1 | Three checkboxes, file pickers, Save | Selected files are validated and attached |
 | 3. Requirements | 2 | Form, defaults, help tree, JSON view | A blank form produces valid default JSON |
 | 4. Generator | 2 | Zip layouts, download prompt, four export formats | Both layouts extract correctly with networking off |
-| 5. Release | 1 | Ready screen, locked card, AppImage and .deb | A clean Linux machine completes the whole flow |
-| 6. Later | Not estimated | Accounts, AI tokens, subscriptions, component generator | Scoped after version 1 feedback |
+| 4A. Token storage | Not estimated | Store a user-supplied AI API token without making API calls | A supported secret store persists the token, `basic_text` keeps it in memory, and the renderer can check only whether one exists |
+| 4B. Local AI drafts | Not estimated | Preview drafts from the user's local Ollama and save only after approval | A draft can be previewed and approved with internet access disabled and a local model installed |
+| 4C. Open in VS Code | Not estimated | Open the generated folder in the user's installed VS Code | The chosen generated folder opens in VS Code and the core workflow works without the editor |
+| 5. Release | 1 | Ready screen, locked card, AppImage and .deb | A clean Linux machine completes the core flow without Ollama or VS Code |
+| 6. Later | Not estimated | Accounts, external AI calls, subscriptions, component generator | Scoped after version 1 feedback |
 
 ## Open decisions
 
@@ -149,7 +160,7 @@ About 9 weeks for one developer: a rough estimate assuming near full-time work.
 
 | Risk | Response |
 | --- | --- |
-| Scope grows into AI features before the core works | Ship phases 0 to 5 first |
+| Scope grows into AI features before the core works | Verify the offline generator before starting the optional integrations. Defer external AI calls to Phase 6. |
 | PDF exports break on long conversations | Test with a long sample in phase 4 |
 | Generated files overwrite a user's work on extraction | Default to the package-named folder and warn about the other layout |
 | Electron versions age out quickly | Plan regular upgrades; the synchronous safeStorage calls are due for removal in Electron 46 |

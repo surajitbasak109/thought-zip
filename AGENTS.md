@@ -64,12 +64,20 @@ Renderer imports can use `@/` for `src/renderer/` and `@core/` for `src/core/`. 
 - Use the asynchronous safeStorage API for tokens.
 - If the Linux storage backend is `basic_text`, warn and keep the token in memory only.
 - Never write tokens to logs, project files, exports or zips.
-- Reject absolute paths and `..` in zip entry names.
+- Return only token presence to the renderer when reading token settings.
+- Reject absolute paths and `..` in zip entries and generated paths relative to the output directory. The main process may use an absolute destination selected through a native file dialog.
+- Confirm before overwriting existing user files.
+- Call Ollama only from the main process at `http://localhost:11434`.
+- Launch VS Code with `execFile` and an argument array.
 
 ## Scope
 
 - Version 1 must plan and generate zips with networking off.
-- Do not build accounts, AI calls, subscriptions or the component generator. They are Phase 6.
+- Defer accounts, external AI calls, subscriptions and the component generator to Phase 6.
+- Phase 4A stores a user-supplied AI API token without making API calls.
+- Phase 4B uses Ollama and on-device models installed separately by the user. Preview AI drafts and save them only after the user approves.
+- Phase 4C opens the generated folder in the user's installed VS Code. The integration is limited to launching the editor.
+- Local AI and VS Code are optional. Planning, generation and exports must work without them.
 - The locked feature is a disabled card only.
 - If an open decision in `PLAN.md` blocks you, ask. Otherwise use its working assumption and note it.
 
