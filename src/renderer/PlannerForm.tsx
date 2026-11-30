@@ -158,8 +158,8 @@ export function PlannerForm() {
   }
 
   return (
-    <form className="mt-6" noValidate onSubmit={save}>
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 shadow-sm">
+    <form className="mt-8" noValidate onSubmit={save}>
+      <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--canvas)]/95 px-4 py-3 shadow-[0_6px_24px_-18px_rgba(25,52,45,0.5)] backdrop-blur sm:mx-0 sm:px-5">
         <button
           type="button"
           disabled={pending !== null}
@@ -171,7 +171,7 @@ export function PlannerForm() {
         <button
           type="submit"
           disabled={pending !== null}
-          className="rounded-lg bg-teal-800 px-4 py-1.5 text-sm font-semibold text-white outline-offset-2 enabled:hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-teal-700 disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--green)] px-6 text-sm font-semibold text-white shadow-[0_4px_12px_-5px_rgba(16,88,61,0.75)] outline-offset-2 transition hover:bg-[var(--green-dark)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:opacity-60"
         >
           {pending === "save" ? "Saving…" : "Save"}
         </button>
@@ -181,16 +181,16 @@ export function PlannerForm() {
             role={feedback.kind === "success" ? "status" : "alert"}
             className={
               feedback.kind === "success"
-                ? "min-w-0 text-sm break-words text-teal-800"
-                : "min-w-0 text-sm text-red-700"
+                ? "min-w-0 text-sm font-medium break-words text-[var(--green-dark)]"
+                : "min-w-0 text-sm font-medium text-red-700"
             }
           >
             {feedback.text}
           </p>
         )}
       </div>
-      <fieldset disabled={pending !== null} className="mt-5 min-w-0 space-y-3">
-        <div className="rounded-xl border border-stone-200 bg-white px-5 py-4 shadow-sm">
+      <fieldset disabled={pending !== null} className="mt-6 min-w-0 space-y-4">
+        <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-7">
           <TextField
             label="Topic name"
             value={project.topicName}

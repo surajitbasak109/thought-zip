@@ -65,8 +65,8 @@ export function TechnologyFields({
 
   return (
     <>
-      <p className="text-sm text-stone-600">
-        Choose a preset or enter your own value.
+      <p className="rounded-xl bg-[var(--mint)] px-4 py-3 text-sm leading-6 text-[var(--green-dark)]">
+        Choose a suggestion or enter a custom value.
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
@@ -138,27 +138,32 @@ export function TechnologyFields({
         presets={technologyPresets.platform}
         onChange={(platforms) => onChange({ ...stack, platforms })}
       />
-      <fieldset className="flex flex-wrap gap-x-4 gap-y-2">
-        <legend className="mb-1 text-sm font-semibold">
+      <fieldset className="rounded-xl border border-[var(--line)] bg-[var(--canvas)]/70 p-4">
+        <legend className="mb-2 px-1 text-sm font-semibold text-[var(--ink)]">
           Supported operating systems
         </legend>
-        {supportedOsSchema.options.map((os) => (
-          <label key={os} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={selectedOs.includes(os)}
-              onChange={(event) =>
-                onChange({
-                  ...stack,
-                  supportedOs: event.target.checked
-                    ? [...selectedOs, os]
-                    : selectedOs.filter((value) => value !== os),
-                })
-              }
-            />
-            {operatingSystemLabels[os]}
-          </label>
-        ))}
+        <div className="flex flex-wrap gap-x-5 gap-y-3">
+          {supportedOsSchema.options.map((os) => (
+            <label
+              key={os}
+              className="flex items-center gap-2.5 text-sm text-[var(--ink)]"
+            >
+              <input
+                type="checkbox"
+                checked={selectedOs.includes(os)}
+                onChange={(event) =>
+                  onChange({
+                    ...stack,
+                    supportedOs: event.target.checked
+                      ? [...selectedOs, os]
+                      : selectedOs.filter((value) => value !== os),
+                  })
+                }
+              />
+              {operatingSystemLabels[os]}
+            </label>
+          ))}
+        </div>
       </fieldset>
       {packages.map((entry, index) => {
         function update(next: (typeof packages)[number]) {
@@ -170,7 +175,7 @@ export function TechnologyFields({
         return (
           <fieldset
             key={index}
-            className="space-y-3 rounded-lg border border-stone-200 p-4"
+            className="space-y-5 rounded-2xl border border-[var(--line)] bg-[var(--canvas)]/45 p-5"
           >
             <legend className="px-1 text-sm font-semibold">
               Package {index + 1}
@@ -198,7 +203,7 @@ export function TechnologyFields({
             />
             <button
               type="button"
-              className={secondaryButton}
+              className={`${secondaryButton} text-red-700 hover:border-red-200 hover:bg-red-50`}
               onClick={() =>
                 onChange({
                   ...stack,
@@ -221,11 +226,11 @@ export function TechnologyFields({
           })
         }
       >
-        Add package
+        + Add package
       </button>
       <TextField
         label="Directory structure (JSON)"
-        hint='Use an array of file and directory entries. For example, [{"type":"file","name":"README.md"}].'
+        hint='Describe files and folders as JSON. Example: [{"type":"file","name":"README.md"}].'
         value={
           directoryText ?? JSON.stringify(stack.directoryStructure, null, 2)
         }

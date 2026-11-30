@@ -2,10 +2,10 @@ import { useId, type ReactNode } from "react";
 import type { Project } from "@core/project";
 
 const fieldStyle =
-  "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-normal outline-offset-2 focus-visible:outline-2 focus-visible:outline-teal-700 aria-invalid:border-red-600";
+  "mt-2 block min-h-12 w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-[0.96rem] font-normal leading-6 text-[var(--ink)] shadow-[0_1px_2px_rgba(25,52,45,0.04)] outline-offset-2 transition-[border-color,box-shadow] placeholder:text-stone-400 hover:border-stone-400 focus:border-[var(--focus)] focus:outline-none focus:ring-4 focus:ring-emerald-800/10 aria-invalid:border-red-500 aria-invalid:ring-4 aria-invalid:ring-red-500/10 disabled:bg-stone-50";
 
 export const secondaryButton =
-  "rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-800 outline-offset-2 enabled:hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-teal-700 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--line)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink)] shadow-sm outline-offset-2 transition hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:opacity-55";
 
 export function TextField({
   label,
@@ -46,11 +46,14 @@ export function TextField({
   };
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-semibold">
+      <label
+        htmlFor={id}
+        className="block text-sm font-semibold leading-5 text-[var(--ink)]"
+      >
         {label}
       </label>
       {hint && (
-        <p id={hintId} className="mt-1 text-xs text-stone-600">
+        <p id={hintId} className="mt-1.5 text-sm leading-6 text-[var(--muted)]">
           {hint}
         </p>
       )}
@@ -68,7 +71,7 @@ export function TextField({
           />
           <select
             aria-label={`Choose a preset for ${label.toLowerCase()}`}
-            className="mt-1.5 max-w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-teal-700 disabled:opacity-60"
+            className="mt-2 min-h-12 max-w-full rounded-xl border border-[var(--line)] bg-[var(--mint)] px-3 text-sm font-medium text-[var(--green-dark)] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:opacity-60"
             disabled={disabled}
             value=""
             onChange={(event) => onPresetChange(event.target.value)}
@@ -98,11 +101,17 @@ export function PlannerSection({
   children: ReactNode;
 }) {
   return (
-    <details className="rounded-xl border border-stone-200 bg-white shadow-sm">
-      <summary className="cursor-pointer rounded-xl px-5 py-4 font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-teal-700">
-        {title}
+    <details className="group rounded-2xl border border-[var(--line)] bg-white shadow-[0_4px_18px_-16px_rgba(25,52,45,0.35)] open:border-emerald-900/20">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-4 text-base font-semibold outline-offset-2 transition-colors hover:bg-[var(--mint)]/55 focus-visible:outline-2 focus-visible:outline-[var(--focus)] [&::-webkit-details-marker]:hidden">
+        <span>{title}</span>
+        <span
+          className="grid size-8 place-items-center rounded-full bg-[var(--mint)] text-[var(--green)] transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        >
+          ⌄
+        </span>
       </summary>
-      <div className="space-y-4 border-t border-stone-100 px-5 py-5">
+      <div className="space-y-6 border-t border-[var(--line)]/70 px-5 py-6 sm:px-7">
         {children}
       </div>
     </details>
@@ -125,12 +134,14 @@ export function TextList({
   presets?: readonly string[];
 }) {
   return (
-    <fieldset className="min-w-0 space-y-2">
-      <legend className="text-sm font-semibold">{label}</legend>
+    <fieldset className="min-w-0 space-y-3">
+      <legend className="text-sm font-semibold text-[var(--ink)]">
+        {label}
+      </legend>
       {values.map((value, index) => {
         const name = `${itemLabel} ${index + 1}`;
         return (
-          <div key={index} className="flex items-end gap-2">
+          <div key={index} className="flex items-end gap-3">
             <div className="min-w-0 flex-1">
               <TextField
                 label={name}
@@ -144,7 +155,7 @@ export function TextList({
             </div>
             <button
               type="button"
-              className={secondaryButton}
+              className={`${secondaryButton} mb-px px-3 text-[var(--muted)]`}
               aria-label={`Remove ${name.toLowerCase()}`}
               onClick={() => onChange(values.filter((_, i) => i !== index))}
             >
@@ -158,7 +169,7 @@ export function TextList({
         className={secondaryButton}
         onClick={() => onChange([...values, ""])}
       >
-        Add {itemLabel.toLowerCase()}
+        + Add {itemLabel.toLowerCase()}
       </button>
     </fieldset>
   );
