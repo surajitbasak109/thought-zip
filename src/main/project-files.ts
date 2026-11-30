@@ -1,14 +1,24 @@
-import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import {
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { dialog, type BrowserWindow } from "electron";
 import {
   IMPORT_CONVERSATIONS_CHANNEL,
   OPEN_PROJECT_CHANNEL,
+  PICK_ONBOARDING_FILE_CHANNEL,
   SAVE_PROJECT_CHANNEL,
   openProjectInputSchema,
+  onboardingFileKindSchema,
   type OpenProjectResult,
 } from "../core/project-files.js";
-import { projectSchema } from "../core/project.js";
+import { collectProjectFiles, projectSchema } from "../core/project.js";
 
 export function registerProjectFiles(
   window: BrowserWindow,
@@ -38,6 +48,9 @@ export function registerProjectFiles(
     }
     return importConversations(window);
   });
+  handle(PICK_ONBOARDING_FILE_CHANNEL, (input) =>
+    pickOnboardingFile(window, onboardingFileKindSchema.parse(input)),
+  );
 }
 
 const jsonFilters = [{ name: "JSON files", extensions: ["json"] }];
@@ -51,25 +64,101 @@ async function saveProject(window: BrowserWindow, input: unknown) {
     title: "Save project",
     defaultPath: "project.json",
     filters: jsonFilters,
-    properties: ["showOverwriteConfirmation"],
   });
   if (canceled || !filePath) {
     return null;
   }
 
+  const { project: savedProject, files } = collectProjectFiles(project.data);
+  const parentDirectory = dirname(filePath);
+  await mkdir(parentDirectory, { recursive: true });
+  const filesDirectory = join(parentDirectory, `${basename(filePath)}.files`);
+  const onboardingDirectory = join(filesDirectory, "onboarding");
   const temporaryDirectory = await mkdtemp(
-    join(dirname(filePath), ".thoughtzip-"),
+    join(parentDirectory, ".thoughtzip-save-"),
   );
   try {
-    const temporaryFile = join(temporaryDirectory, "project.json");
+    await mkdir(temporaryDirectory, { recursive: true });
+    for (const file of files) {
+      const targetPath = join(temporaryDirectory, file.relativePath);
+      await mkdir(dirname(targetPath), { recursive: true });
+      await writeFile(targetPath, file.content, {
+        encoding: "utf8",
+        mode: 0o600,
+      });
+    }
+    const temporaryFile = join(temporaryDirectory, basename(filePath));
     await writeFile(
       temporaryFile,
-      JSON.stringify(project.data, null, 2) + "\n",
+      JSON.stringify(savedProject, null, 2) + "\n",
       { encoding: "utf8", mode: 0o600 },
     );
+
+    const existingProject = await lstat(filePath).catch((error: unknown) => {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    });
+    if (existingProject && !existingProject.isFile()) {
+      throw new Error("The chosen save path is not a regular file.");
+    }
+    const existingFilesDirectory = await lstat(filesDirectory).catch(
+      (error: unknown) => {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        throw error;
+      },
+    );
+    if (
+      existingFilesDirectory &&
+      (!existingFilesDirectory.isDirectory() ||
+        existingFilesDirectory.isSymbolicLink())
+    ) {
+      throw new Error("The project files path is not a folder.");
+    }
+    const existingAttachments = await lstat(onboardingDirectory).catch(
+      (error: unknown) => {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        throw error;
+      },
+    );
+    if (
+      existingAttachments &&
+      (!existingAttachments.isDirectory() ||
+        existingAttachments.isSymbolicLink())
+    ) {
+      throw new Error("The onboarding path is not a folder.");
+    }
+    if (existingProject || (files.length > 0 && existingFilesDirectory)) {
+      const { response } = await dialog.showMessageBox(window, {
+        type: "question",
+        message: "Replace the existing project and onboarding files?",
+        buttons: ["Keep existing files", "Replace files"],
+        defaultId: 0,
+        cancelId: 0,
+      });
+      if (response !== 1) return null;
+    }
+
+    for (const file of files) {
+      const stagedPath = join(temporaryDirectory, file.relativePath);
+      const targetPath = join(filesDirectory, file.relativePath);
+      const targetDirectory = dirname(targetPath);
+      const existingDirectory = await lstat(targetDirectory).catch(
+        (error: unknown) => {
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+          throw error;
+        },
+      );
+      if (
+        existingDirectory &&
+        (!existingDirectory.isDirectory() || existingDirectory.isSymbolicLink())
+      ) {
+        throw new Error("The onboarding folder contains an invalid path.");
+      }
+      await mkdir(targetDirectory, { recursive: true });
+      await rename(stagedPath, targetPath);
+    }
     await rename(temporaryFile, filePath);
   } finally {
-    // Cleanup failures should not obscure the outcome of the save itself.
     await rm(temporaryDirectory, { recursive: true, force: true }).catch(
       () => undefined,
     );
@@ -123,7 +212,39 @@ async function openProject(
     }
   }
 
-  return { filename: basename(filePath), project: project.data };
+  const filesDirectory = join(dirname(filePath), `${basename(filePath)}.files`);
+  const onboardingDirectory = join(filesDirectory, "onboarding");
+  const attachmentPaths = {
+    existingPlan: project.data.onboarding?.existingPlan,
+    progressDocument: project.data.onboarding?.progressDocument,
+    agentsInstructions: project.data.onboarding?.agentsInstructions,
+  };
+  const restoredOnboarding = { ...project.data.onboarding };
+  for (const [kind, attachment] of Object.entries(attachmentPaths)) {
+    if (!attachment?.selected) continue;
+    const filename = attachment.filename;
+    if (!filename) continue;
+    const safeFilename = basename(filename);
+    try {
+      const content = await readFile(
+        join(onboardingDirectory, kind, safeFilename),
+      );
+      restoredOnboarding[kind as keyof typeof attachmentPaths] = {
+        selected: true,
+        filename: safeFilename,
+        content: new TextDecoder("utf-8", { fatal: true }).decode(content),
+      };
+    } catch {
+      restoredOnboarding[kind as keyof typeof attachmentPaths] = {
+        selected: false,
+      };
+    }
+  }
+
+  return {
+    filename: basename(filePath),
+    project: { ...project.data, onboarding: restoredOnboarding },
+  };
 }
 
 async function importConversations(window: BrowserWindow) {
@@ -145,4 +266,33 @@ async function importConversations(window: BrowserWindow) {
       return text;
     }),
   );
+}
+
+const onboardingTitles = {
+  existingPlan: "Choose an existing project plan",
+  progressDocument: "Choose a progress document",
+  agentsInstructions: "Choose an AGENTS.md file",
+} as const;
+
+async function pickOnboardingFile(
+  window: BrowserWindow,
+  kind: keyof typeof onboardingTitles,
+) {
+  const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+    title: onboardingTitles[kind],
+    filters: [{ name: "Text and Markdown files", extensions: ["md", "txt"] }],
+    properties: ["openFile"],
+  });
+  const [filePath] = filePaths;
+  if (canceled || !filePath) {
+    return null;
+  }
+
+  const content = new TextDecoder("utf-8", { fatal: true }).decode(
+    await readFile(filePath),
+  );
+  if (!content.trim() || content.includes("\0")) {
+    throw new Error("Choose a nonempty UTF-8 text file.");
+  }
+  return { filename: basename(filePath), content };
 }

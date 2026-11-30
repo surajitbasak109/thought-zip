@@ -109,15 +109,30 @@ test("a saved project restores all planner answers", async ({
   const firstSave = testInfo.outputPath("first.json");
   const secondSave = testInfo.outputPath("second.json");
   const conversationFile = testInfo.outputPath("conversation.md");
+  const planFile = testInfo.outputPath("current-plan.md");
+  const progressFile = testInfo.outputPath("PROGRESS.md");
+  const agentsFile = testInfo.outputPath("AGENTS.md");
   const importedConversation = "# Notes\nAssistant: Try a calendar.\n";
   const pastedConversation =
     "User: How do I start?\nAssistant: Track each planting.";
   await mkdir(testInfo.outputDir, { recursive: true });
   await writeFile(conversationFile, importedConversation);
+  await writeFile(
+    planFile,
+    "# Garden planner plan\nKeep planting notes in one place.\n",
+  );
+  await writeFile(progressFile, "Phase 2 is underway.\n");
+  await writeFile(agentsFile, "# Project rules\nUse pnpm.\n");
   await desktop.evaluate(
     ({ dialog }, paths) => {
       const saves = [paths.firstSave, paths.secondSave];
-      const opens = [paths.conversationFile, paths.firstSave];
+      const opens = [
+        paths.conversationFile,
+        paths.planFile,
+        paths.agentsFile,
+        paths.progressFile,
+        paths.firstSave,
+      ];
       dialog.showSaveDialog = async () => ({
         canceled: false,
         filePath: saves.shift() ?? "",
@@ -128,12 +143,24 @@ test("a saved project restores all planner answers", async ({
           ? { canceled: false, filePaths: [path] }
           : { canceled: true, filePaths: [] };
       };
+      dialog.showMessageBox = async () => ({
+        response: 1,
+        checkboxChecked: false,
+      });
     },
-    { firstSave, secondSave, conversationFile },
+    {
+      firstSave,
+      secondSave,
+      conversationFile,
+      planFile,
+      progressFile,
+      agentsFile,
+    },
   );
 
   const sections = [
     "Idea",
+    "Onboarding files",
     "Technology stack",
     "Product catalog",
     "Assistant conversations",
@@ -141,20 +168,24 @@ test("a saved project restores all planner answers", async ({
   for (const title of sections) {
     await page.getByText(title, { exact: true }).click();
   }
-  await page.getByRole("button", { name: "Add tool", exact: true }).click();
-  await page.getByRole("button", { name: "Add platform", exact: true }).click();
-  await page.getByRole("button", { name: "Add package", exact: true }).click();
-  await page.getByRole("button", { name: "Add library", exact: true }).click();
-  await page.getByRole("button", { name: "Add plugin", exact: true }).click();
-  await page.getByRole("button", { name: "Add product", exact: true }).click();
-  await page.getByRole("button", { name: "Add feature", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Add conversation", exact: true })
-    .click();
+  await page.getByRole("button", { name: /Add tool/ }).click();
+  await page.getByRole("button", { name: /Add platform/ }).click();
+  await page.getByRole("button", { name: /Add package/ }).click();
+  await page.getByRole("button", { name: /Add library/ }).click();
+  await page.getByRole("button", { name: /Add plugin/ }).click();
+  await page.getByRole("button", { name: /Add product/ }).click();
+  await page.getByRole("button", { name: /Add feature/ }).click();
+  await page.getByRole("button", { name: /Add conversation/ }).click();
   await page.getByRole("button", { name: "Import text files" }).click();
   await expect(page.getByLabel("Conversation 2", { exact: true })).toHaveValue(
     importedConversation,
   );
+  await page.getByRole("checkbox", { name: "Existing project plan" }).check();
+  await page.getByRole("button", { name: "Choose file" }).click();
+  await page.getByRole("checkbox", { name: "AGENTS.md instructions" }).check();
+  await page.getByRole("button", { name: "Choose file" }).click();
+  await page.getByRole("checkbox", { name: "Progress document" }).check();
+  await page.getByRole("button", { name: "Choose file" }).click();
 
   const directoryStructure = [
     {
@@ -209,6 +240,14 @@ test("a saved project restores all planner answers", async ({
     await page.getByLabel(label, { exact: true }).fill(value);
   }
   const candidateAnswers = { ...typedAnswers, ...presetAnswers };
+  await expect(page.getByText("current-plan.md")).toBeVisible();
+  await expect(page.getByText("PROGRESS.md")).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Existing project plan" }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "AGENTS.md instructions" }),
+  ).toBeChecked();
   await page.getByRole("checkbox", { name: "No framework" }).check();
   await expect(
     page.getByRole("combobox", { name: "Choose a preset for framework" }),
@@ -258,7 +297,42 @@ test("a saved project restores all planner answers", async ({
       },
     ],
     assistantConversations: [pastedConversation, importedConversation],
+    onboarding: {
+      existingPlan: {
+        selected: true,
+        filename: "current-plan.md",
+      },
+      progressDocument: { selected: true, filename: "PROGRESS.md" },
+      agentsInstructions: {
+        selected: true,
+        filename: "AGENTS.md",
+      },
+    },
   });
+  expect(
+    await readFile(
+      testInfo.outputPath(
+        "first.json.files/onboarding/existingPlan/current-plan.md",
+      ),
+      "utf8",
+    ),
+  ).toBe("# Garden planner plan\nKeep planting notes in one place.\n");
+  expect(
+    await readFile(
+      testInfo.outputPath(
+        "first.json.files/onboarding/progressDocument/PROGRESS.md",
+      ),
+      "utf8",
+    ),
+  ).toBe("Phase 2 is underway.\n");
+  expect(
+    await readFile(
+      testInfo.outputPath(
+        "first.json.files/onboarding/agentsInstructions/AGENTS.md",
+      ),
+      "utf8",
+    ),
+  ).toBe("# Project rules\nUse pnpm.\n");
 
   await page.reload();
   await expect(page.getByLabel("Topic name")).toHaveValue("");
@@ -267,6 +341,14 @@ test("a saved project restores all planner answers", async ({
   for (const title of sections) {
     await page.getByText(title, { exact: true }).click();
   }
+  await expect(
+    page.getByRole("checkbox", { name: "Existing project plan" }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "AGENTS.md instructions" }),
+  ).toBeChecked();
+  await expect(page.getByText("current-plan.md")).toBeVisible();
+  await expect(page.getByText("PROGRESS.md")).toBeVisible();
   for (const [label, value] of Object.entries(candidateAnswers)) {
     await expect(page.getByLabel(label, { exact: true })).toHaveValue(value);
   }
@@ -279,7 +361,16 @@ test("a saved project restores all planner answers", async ({
   ).toBeChecked();
   await save.click();
   await expect(page.getByRole("status")).toHaveText("Saved second.json.");
-  expect(JSON.parse(await readFile(secondSave, "utf8"))).toEqual(saved);
+  const secondSaved = JSON.parse(await readFile(secondSave, "utf8"));
+  expect(secondSaved).toEqual(saved);
+  expect(
+    await readFile(
+      testInfo.outputPath(
+        "first.json.files/onboarding/existingPlan/current-plan.md",
+      ),
+      "utf8",
+    ),
+  ).toBe("# Garden planner plan\nKeep planting notes in one place.\n");
 });
 
 test("language presets populate the stack and PHP can save a secondary runtime", async ({

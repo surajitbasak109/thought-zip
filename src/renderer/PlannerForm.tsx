@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { openProjectResultSchema } from "@core/project-files";
+import { onboardingFileKinds } from "@core/project";
+import { OnboardingFields } from "@/OnboardingFields";
 import {
   PROJECT_SCHEMA_VERSION,
   projectSchema,
@@ -85,9 +87,13 @@ export function PlannerForm() {
     setPending("save");
     setFeedback(null);
     try {
-      const filename = await window.thoughtzip.saveProject(parsed.data);
+      const projectToSave: Project = {
+        ...parsed.data,
+        onboarding: project.onboarding,
+      };
+      const filename = await window.thoughtzip.saveProject(projectToSave);
       if (filename) {
-        setProject(parsed.data);
+        setProject(projectToSave);
         setDirectoryText(null);
         setDirty(false);
         setFeedback({ kind: "success", text: `Saved ${filename}.` });
@@ -157,6 +163,26 @@ export function PlannerForm() {
     }
   }
 
+  async function pickOnboardingFile(
+    kind: (typeof onboardingFileKinds)[number],
+  ) {
+    try {
+      const selected = await window.thoughtzip.pickOnboardingFile(kind);
+      if (!selected) return;
+      update({
+        onboarding: {
+          ...project.onboarding,
+          [kind]: { selected: true, ...selected },
+        },
+      });
+    } catch {
+      setFeedback({
+        kind: "error",
+        text: "Couldn’t read that file. Choose a nonempty UTF-8 text or Markdown file.",
+      });
+    }
+  }
+
   return (
     <form className="mt-8" noValidate onSubmit={save}>
       <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--canvas)]/95 px-4 py-3 shadow-[0_6px_24px_-18px_rgba(25,52,45,0.5)] backdrop-blur sm:mx-0 sm:px-5">
@@ -207,6 +233,30 @@ export function PlannerForm() {
           <IdeaFields
             idea={project.idea ?? {}}
             onChange={(idea) => update({ idea })}
+          />
+        </PlannerSection>
+        <PlannerSection title="Onboarding files">
+          <OnboardingFields
+            onboarding={project.onboarding ?? {}}
+            onToggle={(kind, selected) => {
+              if (!selected) {
+                const onboarding = { ...project.onboarding };
+                delete onboarding[kind];
+                update({ onboarding });
+                return;
+              }
+              update({
+                onboarding: {
+                  ...project.onboarding,
+                  [kind]: {
+                    selected: true,
+                    filename: project.onboarding?.[kind]?.filename,
+                    content: project.onboarding?.[kind]?.content,
+                  },
+                },
+              });
+            }}
+            onChoose={pickOnboardingFile}
           />
         </PlannerSection>
         <PlannerSection title="Technology stack">

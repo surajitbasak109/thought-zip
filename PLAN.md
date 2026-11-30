@@ -108,6 +108,8 @@ Defaults for blank fields: JavaScript on Node; pnpm; no framework, libraries or 
 
 Files selected during onboarding replace the generated versions. A second layout without the top folder supports "extract into current directory".
 
+The planner saves selected onboarding documents in a sidecar folder named `<project filename>.files/onboarding/<kind>/<filename>`. The project JSON keeps each selection and filename, while the document contents stay in those separate files. Reopening restores the attachment contents for the planner and saving over an existing project or attachment asks for confirmation.
+
 ## Online, offline and security
 
 | Capability | Without internet | With internet |

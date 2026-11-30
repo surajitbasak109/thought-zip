@@ -77,6 +77,24 @@ const product = z.strictObject({
   status: z.string().optional(),
 });
 
+export const onboardingFileKinds = [
+  "existingPlan",
+  "progressDocument",
+  "agentsInstructions",
+] as const;
+
+export const onboardingAttachmentSchema = z.strictObject({
+  selected: z.boolean(),
+  filename: z.string().min(1).optional(),
+  content: z.string().min(1).optional(),
+});
+
+const onboardingSchema = z.strictObject({
+  existingPlan: onboardingAttachmentSchema.optional(),
+  progressDocument: onboardingAttachmentSchema.optional(),
+  agentsInstructions: onboardingAttachmentSchema.optional(),
+});
+
 export const projectSchema = z.strictObject({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
   topicName: nonblankText,
@@ -84,6 +102,59 @@ export const projectSchema = z.strictObject({
   technology: z.strictObject({ stack: technologyStack }).optional(),
   productCatalog: z.array(product).optional(),
   assistantConversations: z.array(z.string()).optional(),
+  onboarding: onboardingSchema.optional(),
 });
 
 export type Project = z.infer<typeof projectSchema>;
+
+export function collectProjectFiles(project: Project) {
+  const onboarding = project.onboarding;
+  const files = [
+    onboarding?.existingPlan?.selected &&
+    onboarding.existingPlan.filename &&
+    onboarding.existingPlan.content
+      ? {
+          relativePath: `onboarding/existingPlan/${safeAttachmentName(onboarding.existingPlan.filename)}`,
+          content: onboarding.existingPlan.content,
+        }
+      : undefined,
+    onboarding?.progressDocument?.selected &&
+    onboarding.progressDocument.filename &&
+    onboarding.progressDocument.content
+      ? {
+          relativePath: `onboarding/progressDocument/${safeAttachmentName(onboarding.progressDocument.filename)}`,
+          content: onboarding.progressDocument.content,
+        }
+      : undefined,
+    onboarding?.agentsInstructions?.selected &&
+    onboarding.agentsInstructions.filename &&
+    onboarding.agentsInstructions.content
+      ? {
+          relativePath: `onboarding/agentsInstructions/${safeAttachmentName(onboarding.agentsInstructions.filename)}`,
+          content: onboarding.agentsInstructions.content,
+        }
+      : undefined,
+  ].filter((file) => file !== undefined);
+
+  const savedOnboarding = onboarding
+    ? Object.fromEntries(
+        Object.entries(onboarding).map(([kind, attachment]) => [
+          kind,
+          attachment?.selected
+            ? { selected: true, filename: attachment.filename }
+            : attachment,
+        ]),
+      )
+    : undefined;
+  return {
+    project: { ...project, onboarding: savedOnboarding },
+    files,
+  };
+}
+
+function safeAttachmentName(filename: string) {
+  const normalized = filename.normalize("NFKC").replace(/[\\/]/g, "_");
+  return normalized === "." || normalized === ".." || !normalized.trim()
+    ? "attachment.txt"
+    : normalized;
+}

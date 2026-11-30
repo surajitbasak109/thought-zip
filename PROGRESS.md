@@ -18,8 +18,8 @@ Last updated: 2026-11-30
 
 ## Status
 
-- **Current phase:** 1. Planner (complete)
-- **Next task:** Phase 2. Add three checkboxes with file pickers
+- **Current phase:** 2. Onboarding (complete)
+- **Next task:** Phase 3. Build the requirements form and defaults
 - **Blockers:** None
 
 ## Phases
@@ -42,9 +42,11 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 
 ### 2. Onboarding
 
-- [ ] Add three checkboxes with file pickers
-- [ ] Add Save
-- [ ] Done when: selected files are validated and attached
+- [x] Add three checkboxes with file pickers
+- [x] Add Save
+- [x] Done when: selected files are validated and attached
+
+The planner can attach an existing plan, progress document and `AGENTS.md`. The native picker accepts nonempty UTF-8 Markdown or text files. Saving writes the project JSON and copies attachments into its `<project filename>.files/onboarding/<kind>/` sidecar folder; reopening restores the selected files. Replacing a project or its attachments requires confirmation.
 
 ### 3. Requirements
 
@@ -103,3 +105,4 @@ The x64 AppImage opened a visible, empty Thoughtzip window with Chromium sandbox
 | 2026-11-30 | Added offline technology presets with editable values for the planner | `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm test:e2e`. Playwright selected presets in every category and verified that a custom plugin and selected values survived save and reopen. | Phase 2 onboarding file pickers |
 | 2026-11-30 | Added JavaScript, TypeScript, and PHP stack defaults, with starter tools and dependencies and an optional secondary runtime | `pnpm typecheck`, `pnpm lint`, `pnpm test` (23 tests), and `pnpm test:e2e` (4 tests). Verified that edited lists survive a language switch and PHP's secondary runtime survives save and reopen. | Phase 2 onboarding file pickers |
 | 2026-11-30 | Extended automatic stack defaults to all 14 language presets in the planner | `pnpm typecheck`, `pnpm lint`, `pnpm test` (35 tests), and `pnpm test:e2e` (4 tests). The end-to-end test selected all 14 languages. | Phase 2 onboarding file pickers |
+| 2026-11-30 | Added native onboarding file pickers and save/reopen support for plans, progress documents and `AGENTS.md` | `pnpm typecheck`, `pnpm lint`, `pnpm test` (36 tests), and `pnpm exec playwright test` (4 tests). Verified file validation, attachment copies, reopen, overwrite confirmation and all three attachment types. `pnpm build` compiled the app but packaging could not download a tool from GitHub because network access was unavailable. | Phase 3 requirements form |

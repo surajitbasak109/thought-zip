@@ -52,13 +52,13 @@ The Linux packages use placeholder homepage and maintainer contact metadata. Rep
 
 ```text
 src/
-├── main/       # Electron window and native project file dialogs
-├── preload/    # Sandboxed bridge for project files and conversation imports
-├── renderer/   # React planner form and Tailwind entry point
-└── core/       # Project JSON schema, inferred types, and project file API contract
+├── main/       # Electron window and native project and onboarding file dialogs
+├── preload/    # Sandboxed bridge for project files, imports and onboarding pickers
+├── renderer/   # React planner form, reusable fields and Tailwind entry point
+└── core/       # Project schema, inferred types, file collection and IPC contracts
 tests/
 ├── unit/       # Vitest tests for the project schema and window security settings
-└── e2e/        # Playwright planner save and reopen flows
+└── e2e/        # Playwright planner, onboarding save and reopen flows
 ```
 
 Renderer imports can use `@/` for `src/renderer/` and `@core/` for `src/core/`. Build output goes to `dist/` and `release/`.

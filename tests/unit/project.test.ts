@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { projectSchema, type Project } from "../../src/core/project.js";
+import {
+  collectProjectFiles,
+  projectSchema,
+  type Project,
+} from "../../src/core/project.js";
 
 const draft = { schemaVersion: 1, topicName: "Garden planner" } as const;
 
@@ -74,6 +78,45 @@ test("accepts a partially answered planner without inserting defaults", () => {
     technology: { stack: { runtime: "node" } },
   };
   expect(projectSchema.parse(project)).toEqual(project);
+});
+
+test("stores onboarding metadata in JSON and attachments in separate files", () => {
+  const project: Project = {
+    ...draft,
+    onboarding: {
+      existingPlan: {
+        selected: true,
+        filename: "PLAN.md",
+        content: "# Plan",
+      },
+      progressDocument: {
+        selected: true,
+        filename: "PLAN.md",
+        content: "Phase 2",
+      },
+      agentsInstructions: { selected: false },
+    },
+  };
+
+  const collected = collectProjectFiles(project);
+  expect(collected.project).toEqual({
+    ...draft,
+    onboarding: {
+      existingPlan: { selected: true, filename: "PLAN.md" },
+      progressDocument: { selected: true, filename: "PLAN.md" },
+      agentsInstructions: { selected: false },
+    },
+  });
+  expect(collected.files).toEqual([
+    {
+      relativePath: "onboarding/existingPlan/PLAN.md",
+      content: "# Plan",
+    },
+    {
+      relativePath: "onboarding/progressDocument/PLAN.md",
+      content: "Phase 2",
+    },
+  ]);
 });
 
 test.each([
