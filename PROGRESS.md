@@ -18,8 +18,8 @@ Last updated: 2026-12-05
 
 ## Status
 
-- **Current phase:** 4B. Local AI drafts (complete)
-- **Next task:** Phase 4C. Open in VS Code
+- **Current phase:** 4C. Open in VS Code (complete)
+- **Next task:** Phase 5. Release
 - **Blockers:** None
 
 ## Phases
@@ -82,8 +82,10 @@ The planner's Local AI draft panel lists installed Ollama text models and uses t
 
 ### 4C. Open in VS Code
 
-- [ ] Open the generated folder in VS Code via `execFile` with an argument array
-- [ ] Verify the core workflow works without VS Code installed
+- [x] Open the generated folder in VS Code via `execFile` with an argument array
+- [x] Verify the core workflow works without VS Code installed
+
+After extracting a generated ZIP, use **Open in VS Code** in the planner toolbar and choose the extracted folder. Thoughtzip passes the chosen folder as a single argument to the installed `code` command. If the command is unavailable, the app shows a message and still saves projects and generates ZIPs.
 
 ### 5. Release
 
@@ -119,3 +121,4 @@ The planner's Local AI draft panel lists installed Ollama text models and uses t
 | 2026-12-05 | Added app-wide AI token settings with encrypted persistence and a session-only fallback | `pnpm typecheck`, `pnpm lint`, `pnpm test` (48 tests), `pnpm run build:app`, and `pnpm exec playwright test` (7 tests with `THOUGHTZIP_E2E_SECRET_STORE=gnome-libsecret`). Verified token presence, restart behavior in both modes, and the settings panel at 360 and 1200 pixels. | Phase 4B local Ollama drafts |
 | 2026-12-05 | Added a developer README for local setup, testing, packaging, and navigating the code | Checked README links and commands, ran `pnpm typecheck`, `pnpm lint`, and `pnpm test` (48 tests) | Phase 4B local Ollama drafts |
 | 2026-12-05 | Added local Ollama draft generation, preview, and Markdown saving after approval | Passed typechecking, lint, the app build, 54 unit tests, and 8 Playwright tests with `THOUGHTZIP_E2E_OLLAMA_MODEL=qwen3.5:4b` and `THOUGHTZIP_E2E_SECRET_STORE=gnome-libsecret`. The desktop suite ran in a loopback-only network namespace. The five planner tests also passed in a separate namespace without an Ollama server. | Phase 4C Open in VS Code |
+| 2026-12-05 | Added a native folder picker and Open in VS Code action | Passed typechecking, lint, the app build, 54 unit tests, and 7 default Playwright tests. Verified that an installed VS Code opened a folder extracted from a generated ZIP, that spaces and punctuation stayed in one argument, and that project saving and ZIP generation worked with the `code` command unavailable. | Phase 5 release |

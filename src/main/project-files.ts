@@ -15,6 +15,7 @@ import {
   EXPORT_CONVERSATIONS_CHANNEL,
   GENERATE_PROJECT_ZIP_CHANNEL,
   IMPORT_CONVERSATIONS_CHANNEL,
+  OPEN_IN_VS_CODE_CHANNEL,
   OPEN_PROJECT_CHANNEL,
   PICK_ONBOARDING_FILE_CHANNEL,
   SAVE_PROJECT_CHANNEL,
@@ -31,6 +32,7 @@ import {
   generateProjectFiles,
   getProjectDirectoryName,
 } from "../core/project-generator.js";
+import { openInVsCode } from "./vs-code.js";
 
 export function registerProjectFiles(
   window: BrowserWindow,
@@ -40,8 +42,9 @@ export function registerProjectFiles(
   function handle(channel: string, handler: (input: unknown) => unknown) {
     webContents.ipc.handle(channel, (event, input: unknown) => {
       if (
+        !event.senderFrame ||
         event.senderFrame !== webContents.mainFrame ||
-        event.senderFrame.url !== rendererUrl
+        event.senderFrame.url.split("#", 1)[0] !== rendererUrl
       ) {
         throw new Error("Unrecognized project file request.");
       }
@@ -51,6 +54,12 @@ export function registerProjectFiles(
   }
 
   handle(SAVE_PROJECT_CHANNEL, (input) => saveProject(window, input));
+  handle(OPEN_IN_VS_CODE_CHANNEL, (input) => {
+    if (input !== undefined) {
+      throw new Error("Opening a folder in VS Code takes no input.");
+    }
+    return openInVsCode(window);
+  });
   handle(OPEN_PROJECT_CHANNEL, (input) =>
     openProject(window, openProjectInputSchema.parse(input)),
   );

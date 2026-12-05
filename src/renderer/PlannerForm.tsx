@@ -9,6 +9,7 @@ import {
   type Project,
 } from "@core/project";
 import { secondaryButton } from "@/PlannerFields";
+import { OpenInVsCode } from "@/OpenInVsCode";
 import { PlannerProjectFields } from "@/PlannerProjectFields";
 
 export function PlannerForm() {
@@ -255,6 +256,7 @@ export function PlannerForm() {
         >
           {pending === "save" ? "Saving…" : "Save"}
         </button>
+        <OpenInVsCode disabled={pending !== null} />
         {feedback && (
           <p
             id="planner-feedback"

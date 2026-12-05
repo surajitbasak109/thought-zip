@@ -716,3 +716,107 @@ test("opening a draft preserves unsaved work until replacement is confirmed", as
   await expect(page.getByRole("status")).toHaveText("Opened legacy.json.");
   await expect(topicName).toHaveValue("Earlier draft");
 });
+
+test("opens an extracted project folder with VS Code and keeps saving available without it", async ({
+  desktop,
+}, testInfo) => {
+  const page = await desktop.firstWindow();
+  const zipPath = testInfo.outputPath("garden.zip");
+  const extraction = testInfo.outputPath("Extracted projects; test");
+  const folder = join(extraction, "garden-planner");
+  const stubBin = testInfo.outputPath("bin");
+  const emptyBin = testInfo.outputPath("empty-bin");
+  const argsPath = testInfo.outputPath("code-args");
+  const savedProject = testInfo.outputPath("saved.json");
+  for (const directory of [extraction, stubBin, emptyBin]) {
+    await mkdir(directory, { recursive: true });
+  }
+  await writeFile(
+    join(stubBin, "code"),
+    '#!/bin/sh\nprintf \'%s\\0\' "$@" > "$THOUGHTZIP_TEST_CODE_ARGS"\n',
+    { mode: 0o700 },
+  );
+
+  await desktop.evaluate(
+    ({ dialog }, paths) => {
+      const destinations = [paths.zipPath, paths.savedProject];
+      dialog.showSaveDialog = async () => ({
+        canceled: false,
+        filePath: destinations.shift() ?? "",
+      });
+      dialog.showMessageBox = async () => ({
+        response: 0,
+        checkboxChecked: false,
+      });
+      const folders = [null, paths.zipPath, paths.folder, paths.folder];
+      dialog.showOpenDialog = async (
+        _window: Electron.BaseWindow | Electron.OpenDialogOptions,
+        options?: Electron.OpenDialogOptions,
+      ) => {
+        if (!options?.properties?.includes("openDirectory"))
+          throw new Error("Expected a folder picker.");
+        const filePath = folders.shift();
+        return { canceled: !filePath, filePaths: filePath ? [filePath] : [] };
+      };
+      process.env.PATH = paths.emptyBin;
+      process.env.THOUGHTZIP_TEST_CODE_ARGS = paths.argsPath;
+    },
+    { zipPath, savedProject, folder, emptyBin, argsPath },
+  );
+
+  await page.getByLabel("Topic name").fill("Garden Planner");
+  await page.getByRole("button", { name: "Generate ZIP", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Created garden.zip.");
+  execFileSync("unzip", ["-q", zipPath, "-d", extraction]);
+  await desktop.evaluate((_electron, path) => {
+    process.env.PATH = path;
+  }, stubBin);
+
+  const open = page.getByRole("button", {
+    name: "Open in VS Code",
+    exact: true,
+  });
+  for (const width of [360, 1200]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(open).toBeVisible();
+    await expect
+      .poll(() =>
+        open.evaluate((button) => {
+          const { left, right } = button.getBoundingClientRect();
+          return left >= 0 && right <= document.documentElement.clientWidth;
+        }),
+      )
+      .toBe(true);
+  }
+  await open.click();
+  await expect(open).toBeEnabled();
+  await expect(readFile(argsPath)).rejects.toHaveProperty("code", "ENOENT");
+
+  await open.click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Choose an existing project folder.",
+  );
+  await expect(readFile(argsPath)).rejects.toHaveProperty("code", "ENOENT");
+
+  await open.click();
+  await expect(page.getByText("Opened the folder in VS Code.")).toBeVisible();
+  expect((await readFile(argsPath, "utf8")).split("\0")).toEqual([
+    "--",
+    folder,
+    "",
+  ]);
+
+  await desktop.evaluate((_electron, path) => {
+    process.env.PATH = path;
+  }, emptyBin);
+  await open.click();
+  await expect(page.getByRole("alert")).toContainText(
+    "code command wasn’t found",
+  );
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved saved.json.")).toBeVisible();
+  expect(
+    projectSchema.parse(JSON.parse(await readFile(savedProject, "utf8")))
+      .topicName,
+  ).toBe("Garden Planner");
+});

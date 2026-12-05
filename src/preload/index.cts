@@ -12,6 +12,7 @@ import type {
   EXPORT_CONVERSATIONS_CHANNEL,
   GENERATE_PROJECT_ZIP_CHANNEL,
   IMPORT_CONVERSATIONS_CHANNEL,
+  OPEN_IN_VS_CODE_CHANNEL,
   OPEN_PROJECT_CHANNEL,
   PICK_ONBOARDING_FILE_CHANNEL,
   SAVE_PROJECT_CHANNEL,
@@ -29,6 +30,8 @@ const hasApiTokenChannel: typeof HAS_API_TOKEN_CHANNEL =
 const saveApiTokenChannel: typeof SAVE_API_TOKEN_CHANNEL =
   "settings:save-api-token";
 const saveProjectChannel: typeof SAVE_PROJECT_CHANNEL = "project:save";
+const openInVsCodeChannel: typeof OPEN_IN_VS_CODE_CHANNEL =
+  "project:open-in-vs-code";
 const openProjectChannel: typeof OPEN_PROJECT_CHANNEL = "project:open";
 const pickOnboardingFileChannel: typeof PICK_ONBOARDING_FILE_CHANNEL =
   "project:pick-onboarding-file";
@@ -39,6 +42,7 @@ const generateProjectZipChannel: typeof GENERATE_PROJECT_ZIP_CHANNEL =
 const exportConversationsChannel: typeof EXPORT_CONVERSATIONS_CHANNEL =
   "project:export-conversations";
 const api: ThoughtzipApi = {
+  openInVsCode: () => ipcRenderer.invoke(openInVsCodeChannel),
   listDraftModels: () => ipcRenderer.invoke(listDraftModelsChannel),
   generateLocalDraft: (input) =>
     ipcRenderer.invoke(generateLocalDraftChannel, input),

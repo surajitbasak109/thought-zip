@@ -12,6 +12,7 @@ export const IMPORT_CONVERSATIONS_CHANNEL = "project:import-conversations";
 export const PICK_ONBOARDING_FILE_CHANNEL = "project:pick-onboarding-file";
 export const GENERATE_PROJECT_ZIP_CHANNEL = "project:generate-zip";
 export const EXPORT_CONVERSATIONS_CHANNEL = "project:export-conversations";
+export const OPEN_IN_VS_CODE_CHANNEL = "project:open-in-vs-code";
 export const openProjectInputSchema = z.boolean();
 export const zipLayoutSchema = z.enum(["project-folder", "current-directory"]);
 export const conversationExportFormatSchema = z.enum([
@@ -25,6 +26,9 @@ export const exportConversationsInputSchema = z.strictObject({
   format: conversationExportFormatSchema,
 });
 export const fileActionResultSchema = z.union([z.string().min(1), z.null()]);
+export const openInVsCodeResultSchema = z
+  .enum(["opened", "missing", "invalid-folder", "failed"])
+  .nullable();
 export const onboardingFileKindSchema = z.enum([
   "existingPlan",
   "progressDocument",
@@ -48,6 +52,7 @@ export type ConversationExportFormat = z.infer<
 >;
 
 export interface ThoughtzipApi {
+  openInVsCode(): Promise<z.infer<typeof openInVsCodeResultSchema>>;
   listDraftModels(): Promise<string[]>;
   generateLocalDraft(
     input: GenerateLocalDraftInput,
