@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow } from "electron";
 import { registerProjectFiles } from "./project-files.js";
+import { registerTokenSettings } from "./token-settings.js";
 import { windowOptions } from "./window-options.js";
 
 app.on("window-all-closed", () => app.quit());
@@ -25,6 +26,7 @@ async function openWindow() {
     import.meta.url,
   ).href;
   registerProjectFiles(window, rendererUrl);
+  registerTokenSettings(window, rendererUrl);
   await window.loadURL(rendererUrl);
 }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { projectSchema, type Project } from "./project.js";
+import type { SaveApiTokenResult } from "./token-settings.js";
 
 export const SAVE_PROJECT_CHANNEL = "project:save";
 export const OPEN_PROJECT_CHANNEL = "project:open";
@@ -43,6 +44,8 @@ export type ConversationExportFormat = z.infer<
 >;
 
 export interface ThoughtzipApi {
+  hasApiToken(): Promise<boolean>;
+  saveApiToken(token: string): Promise<SaveApiTokenResult>;
   saveProject(project: Project): Promise<string | null>;
   openProject(
     hasUnsavedChanges: z.infer<typeof openProjectInputSchema>,

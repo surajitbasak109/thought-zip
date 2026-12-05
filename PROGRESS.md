@@ -14,12 +14,12 @@ puppeteer:
   footerTemplate: "<div></div>"
 ---
 
-Last updated: 2026-11-30
+Last updated: 2026-12-05
 
 ## Status
 
-- **Current phase:** 4. Generator (complete)
-- **Next task:** Phase 4A. Token storage
+- **Current phase:** 4A. Token storage (complete)
+- **Next task:** Phase 4B. Local AI drafts
 - **Blockers:** None
 
 ## Phases
@@ -67,8 +67,10 @@ Generate ZIP asks whether to create a project folder or place files in the selec
 
 ### 4A. Token storage
 
-- [ ] Store a user-supplied AI API token with asynchronous safeStorage and a memory-only fallback for `basic_text`
-- [ ] Verify the renderer receives only token presence and the storage flow makes no API calls
+- [x] Store a user-supplied AI API token with asynchronous safeStorage and a memory-only fallback for `basic_text`
+- [x] Verify the renderer receives only token presence and the storage flow makes no API calls
+
+The planner's AI token settings store one app-wide token. With a supported system secret store, Electron encrypts it in the main process. When secure storage is unavailable, the panel warns that the token will be cleared when Thoughtzip quits. The read response exposes only whether a token is set. Playwright verified both storage modes with networking disabled, including an encrypted save and restart with an isolated GNOME Keyring.
 
 ### 4B. Local AI drafts
 
@@ -112,3 +114,4 @@ Generate ZIP asks whether to create a project folder or place files in the selec
 | 2026-11-30 | Added native onboarding file pickers and save/reopen support for plans, progress documents and `AGENTS.md` | `pnpm typecheck`, `pnpm lint`, `pnpm test` (36 tests), and `pnpm exec playwright test` (4 tests). Verified file validation, attachment copies, reopen, overwrite confirmation and all three attachment types. `pnpm build` compiled the app but packaging could not download a tool from GitHub because network access was unavailable. | Phase 3 requirements form |
 | 2026-11-30 | Added requirements defaults, a help tree and a validated project JSON preview | `pnpm typecheck`, `pnpm lint`, `pnpm test` (39 tests), `pnpm run build:app`, and `pnpm exec playwright test` (4 tests). Verified the blank requirements preview parses with the documented defaults and Topic name placeholder; save/reopen and language presets still pass. | Phase 4 zip generation and exports |
 | 2026-11-30 | Added full project ZIP generation and standalone conversation exports in JSON, XML, HTML and PDF | `pnpm typecheck`, `pnpm lint`, `pnpm test` (43 tests), `pnpm run build:app`, and `pnpm exec playwright test` (5 tests). Extracted both ZIP layouts and checked generated files, onboarding replacements and all conversation export formats offline. | Phase 4A token storage |
+| 2026-12-05 | Added app-wide AI token settings with encrypted persistence and a session-only fallback | `pnpm typecheck`, `pnpm lint`, `pnpm test` (48 tests), `pnpm run build:app`, and `pnpm exec playwright test` (7 tests with `THOUGHTZIP_E2E_SECRET_STORE=gnome-libsecret`). Verified token presence, restart behavior in both modes, and the settings panel at 360 and 1200 pixels. | Phase 4B local Ollama drafts |

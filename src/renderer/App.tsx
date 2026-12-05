@@ -1,4 +1,5 @@
 import { PlannerForm } from "@/PlannerForm";
+import { TokenSettings } from "@/TokenSettings";
 
 export function App() {
   return (
@@ -33,6 +34,7 @@ export function App() {
             save a project file you can continue later.
           </p>
         </section>
+        <TokenSettings />
         <div id="planner">
           <PlannerForm />
         </div>
