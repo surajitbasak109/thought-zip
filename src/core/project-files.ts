@@ -1,4 +1,8 @@
 import { z } from "zod";
+import type {
+  GenerateLocalDraftInput,
+  LocalDraftPreview,
+} from "./local-drafts.js";
 import { projectSchema, type Project } from "./project.js";
 import type { SaveApiTokenResult } from "./token-settings.js";
 
@@ -44,6 +48,11 @@ export type ConversationExportFormat = z.infer<
 >;
 
 export interface ThoughtzipApi {
+  listDraftModels(): Promise<string[]>;
+  generateLocalDraft(
+    input: GenerateLocalDraftInput,
+  ): Promise<LocalDraftPreview>;
+  saveLocalDraft(id: string): Promise<string | null>;
   hasApiToken(): Promise<boolean>;
   saveApiToken(token: string): Promise<SaveApiTokenResult>;
   saveProject(project: Project): Promise<string | null>;

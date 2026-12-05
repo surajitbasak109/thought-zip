@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow } from "electron";
+import { registerLocalDrafts } from "./local-drafts.js";
 import { registerProjectFiles } from "./project-files.js";
 import { registerTokenSettings } from "./token-settings.js";
 import { windowOptions } from "./window-options.js";
@@ -27,6 +28,7 @@ async function openWindow() {
   ).href;
   registerProjectFiles(window, rendererUrl);
   registerTokenSettings(window, rendererUrl);
+  registerLocalDrafts(window, rendererUrl);
   await window.loadURL(rendererUrl);
 }
 

@@ -1,5 +1,10 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type {
+  GENERATE_LOCAL_DRAFT_CHANNEL,
+  LIST_DRAFT_MODELS_CHANNEL,
+  SAVE_LOCAL_DRAFT_CHANNEL,
+} from "../core/local-drafts.js";
+import type {
   HAS_API_TOKEN_CHANNEL,
   SAVE_API_TOKEN_CHANNEL,
 } from "../core/token-settings.js";
@@ -14,6 +19,11 @@ import type {
 } from "../core/project-files.js";
 
 // Sandboxed preloads cannot load local modules at runtime.
+const listDraftModelsChannel: typeof LIST_DRAFT_MODELS_CHANNEL =
+  "draft:list-models";
+const generateLocalDraftChannel: typeof GENERATE_LOCAL_DRAFT_CHANNEL =
+  "draft:generate";
+const saveLocalDraftChannel: typeof SAVE_LOCAL_DRAFT_CHANNEL = "draft:save";
 const hasApiTokenChannel: typeof HAS_API_TOKEN_CHANNEL =
   "settings:has-api-token";
 const saveApiTokenChannel: typeof SAVE_API_TOKEN_CHANNEL =
@@ -29,6 +39,10 @@ const generateProjectZipChannel: typeof GENERATE_PROJECT_ZIP_CHANNEL =
 const exportConversationsChannel: typeof EXPORT_CONVERSATIONS_CHANNEL =
   "project:export-conversations";
 const api: ThoughtzipApi = {
+  listDraftModels: () => ipcRenderer.invoke(listDraftModelsChannel),
+  generateLocalDraft: (input) =>
+    ipcRenderer.invoke(generateLocalDraftChannel, input),
+  saveLocalDraft: (id) => ipcRenderer.invoke(saveLocalDraftChannel, id),
   hasApiToken: () => ipcRenderer.invoke(hasApiTokenChannel),
   saveApiToken: (token) => ipcRenderer.invoke(saveApiTokenChannel, token),
   saveProject: (project) => ipcRenderer.invoke(saveProjectChannel, project),

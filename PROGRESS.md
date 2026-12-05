@@ -18,8 +18,8 @@ Last updated: 2026-12-05
 
 ## Status
 
-- **Current phase:** 4A. Token storage (complete)
-- **Next task:** Phase 4B. Local AI drafts
+- **Current phase:** 4B. Local AI drafts (complete)
+- **Next task:** Phase 4C. Open in VS Code
 - **Blockers:** None
 
 ## Phases
@@ -74,9 +74,11 @@ The planner's AI token settings store one app-wide token. With a supported syste
 
 ### 4B. Local AI drafts
 
-- [ ] Generate a draft through the user's local Ollama from the main process
-- [ ] Preview the draft and save only after approval
-- [ ] Verify the flow works with a local model and internet access disabled
+- [x] Generate a draft through the user's local Ollama from the main process
+- [x] Preview the draft and save only after approval
+- [x] Verify the flow works with a local model and internet access disabled
+
+The planner's Local AI draft panel lists installed Ollama text models and uses the topic name and idea notes to draft a Markdown project plan. The main process contacts only the loopback Ollama service. The user previews the text and can approve it for saving as a standalone Markdown file. The native save dialog and overwrite confirmation protect existing files.
 
 ### 4C. Open in VS Code
 
@@ -116,3 +118,4 @@ The planner's AI token settings store one app-wide token. With a supported syste
 | 2026-11-30 | Added full project ZIP generation and standalone conversation exports in JSON, XML, HTML and PDF | `pnpm typecheck`, `pnpm lint`, `pnpm test` (43 tests), `pnpm run build:app`, and `pnpm exec playwright test` (5 tests). Extracted both ZIP layouts and checked generated files, onboarding replacements and all conversation export formats offline. | Phase 4A token storage |
 | 2026-12-05 | Added app-wide AI token settings with encrypted persistence and a session-only fallback | `pnpm typecheck`, `pnpm lint`, `pnpm test` (48 tests), `pnpm run build:app`, and `pnpm exec playwright test` (7 tests with `THOUGHTZIP_E2E_SECRET_STORE=gnome-libsecret`). Verified token presence, restart behavior in both modes, and the settings panel at 360 and 1200 pixels. | Phase 4B local Ollama drafts |
 | 2026-12-05 | Added a developer README for local setup, testing, packaging, and navigating the code | Checked README links and commands, ran `pnpm typecheck`, `pnpm lint`, and `pnpm test` (48 tests) | Phase 4B local Ollama drafts |
+| 2026-12-05 | Added local Ollama draft generation, preview, and Markdown saving after approval | Passed typechecking, lint, the app build, 54 unit tests, and 8 Playwright tests with `THOUGHTZIP_E2E_OLLAMA_MODEL=qwen3.5:4b` and `THOUGHTZIP_E2E_SECRET_STORE=gnome-libsecret`. The desktop suite ran in a loopback-only network namespace. The five planner tests also passed in a separate namespace without an Ollama server. | Phase 4C Open in VS Code |

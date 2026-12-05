@@ -2,24 +2,14 @@ import { useState, type FormEvent } from "react";
 import { openProjectResultSchema } from "@core/project-files";
 import type { ConversationExportFormat } from "@core/project-files";
 import { onboardingFileKinds } from "@core/project";
-import { OnboardingFields } from "@/OnboardingFields";
 import {
   createDefaultProject,
   createProjectPreview,
   projectSchema,
   type Project,
 } from "@core/project";
-import {
-  CatalogFields,
-  IdeaFields,
-  PlannerSection,
-  secondaryButton,
-  TextField,
-  TextList,
-} from "@/PlannerFields";
-import { TechnologyFields } from "@/TechnologyFields";
-import { RequirementsReference } from "@/RequirementsReference";
-import { ConversationExports } from "@/ConversationExports";
+import { secondaryButton } from "@/PlannerFields";
+import { PlannerProjectFields } from "@/PlannerProjectFields";
 
 export function PlannerForm() {
   const [project, setProject] = useState<Project>(() =>
@@ -27,6 +17,7 @@ export function PlannerForm() {
   );
   const [directoryText, setDirectoryText] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [openedProject, setOpenedProject] = useState(0);
   const [pending, setPending] = useState<
     "save" | "open" | "import" | "zip" | "export" | null
   >(null);
@@ -184,6 +175,7 @@ export function PlannerForm() {
       }
 
       setProject(createProjectPreview(result.project));
+      setOpenedProject((current) => current + 1);
       setDirectoryText(null);
       setDirty(false);
       setFeedback({ kind: "success", text: `Opened ${result.filename}.` });
@@ -277,95 +269,23 @@ export function PlannerForm() {
           </p>
         )}
       </div>
-      <fieldset disabled={pending !== null} className="mt-6 min-w-0 space-y-4">
-        <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-7">
-          <TextField
-            label="Topic name"
-            value={project.topicName}
-            required
-            errorId={
-              feedback?.kind === "invalid-topic"
-                ? "planner-feedback"
-                : undefined
-            }
-            onChange={(topicName) => update({ topicName })}
-          />
-        </div>
-        <PlannerSection title="Idea">
-          <IdeaFields
-            idea={project.idea ?? {}}
-            onChange={(idea) => update({ idea })}
-          />
-        </PlannerSection>
-        <PlannerSection title="Onboarding files">
-          <OnboardingFields
-            onboarding={project.onboarding ?? {}}
-            onToggle={(kind, selected) => {
-              if (!selected) {
-                const onboarding = { ...project.onboarding };
-                delete onboarding[kind];
-                update({ onboarding });
-                return;
-              }
-              update({
-                onboarding: {
-                  ...project.onboarding,
-                  [kind]: {
-                    selected: true,
-                    filename: project.onboarding?.[kind]?.filename,
-                    content: project.onboarding?.[kind]?.content,
-                  },
-                },
-              });
-            }}
-            onChoose={pickOnboardingFile}
-          />
-        </PlannerSection>
-        <PlannerSection title="Requirements">
-          <TechnologyFields
-            stack={project.technology?.stack ?? {}}
-            onChange={(stack) => update({ technology: { stack } })}
-            directoryText={directoryText}
-            onDirectoryChange={(text) => {
-              setDirectoryText(text);
-              changed();
-            }}
-          />
-          <RequirementsReference project={project} />
-        </PlannerSection>
-        <PlannerSection title="Product catalog">
-          <CatalogFields
-            products={project.productCatalog ?? []}
-            onChange={(productCatalog) => update({ productCatalog })}
-          />
-        </PlannerSection>
-        <PlannerSection title="Assistant conversations">
-          <button
-            type="button"
-            className={secondaryButton}
-            onClick={importConversations}
-          >
-            {pending === "import" ? "Importing…" : "Import text files"}
-          </button>
-          <TextList
-            label="Conversations"
-            itemLabel="Conversation"
-            values={project.assistantConversations}
-            onChange={(assistantConversations) =>
-              update({ assistantConversations })
-            }
-            multiline
-          />
-          {(project.assistantConversations ?? []).some((text) =>
-            text.trim(),
-          ) && (
-            <ConversationExports
-              pending={pending === "export"}
-              onExport={exportConversations}
-            />
-          )}
-        </PlannerSection>
-      </fieldset>
+      <PlannerProjectFields
+        project={project}
+        openedProject={openedProject}
+        update={update}
+        directoryText={directoryText}
+        onDirectoryChange={(text) => {
+          setDirectoryText(text);
+          changed();
+        }}
+        invalidTopic={feedback?.kind === "invalid-topic"}
+        disabled={pending !== null}
+        importing={pending === "import"}
+        exporting={pending === "export"}
+        pickOnboardingFile={pickOnboardingFile}
+        importConversations={importConversations}
+        exportConversations={exportConversations}
+      />
     </form>
   );
 }
