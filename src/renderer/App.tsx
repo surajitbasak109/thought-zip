@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { PlannerForm } from "@/PlannerForm";
 import { TokenSettings } from "@/TokenSettings";
 
 export function App() {
+  const [ready, setReady] = useState(false);
+
   return (
     <main className="min-h-screen px-4 pb-20 pt-8 text-[var(--ink)] sm:px-8 sm:pt-12">
       <div className="mx-auto max-w-5xl">
@@ -9,6 +12,7 @@ export function App() {
           <a
             href="#planner"
             aria-label="Thoughtzip home"
+            onClick={() => setReady(false)}
             className="flex items-center gap-3 rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--focus)]"
           >
             <span className="grid size-11 place-items-center rounded-2xl bg-[var(--green)] text-lg font-bold text-white shadow-sm">
@@ -22,7 +26,10 @@ export function App() {
             Private · on this device
           </span>
         </header>
-        <section className="rounded-[2rem] border border-[var(--line)] bg-white/85 px-6 py-8 shadow-[0_18px_55px_-36px_rgba(25,52,45,0.35)] sm:px-10 sm:py-11">
+        <section
+          hidden={ready}
+          className="rounded-[2rem] border border-[var(--line)] bg-white/85 px-6 py-8 shadow-[0_18px_55px_-36px_rgba(25,52,45,0.35)] sm:px-10 sm:py-11"
+        >
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--green)]">
             Project workspace
           </p>
@@ -34,9 +41,11 @@ export function App() {
             save a project file you can continue later.
           </p>
         </section>
-        <TokenSettings />
+        <div hidden={ready}>
+          <TokenSettings />
+        </div>
         <div id="planner">
-          <PlannerForm />
+          <PlannerForm ready={ready} onReadyChange={setReady} />
         </div>
       </div>
     </main>

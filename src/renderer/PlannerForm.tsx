@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { openProjectResultSchema } from "@core/project-files";
 import type { ConversationExportFormat } from "@core/project-files";
 import { onboardingFileKinds } from "@core/project";
@@ -8,24 +8,30 @@ import {
   projectSchema,
   type Project,
 } from "@core/project";
-import { secondaryButton } from "@/PlannerFields";
-import { OpenInVsCode } from "@/OpenInVsCode";
+import {
+  PlannerToolbar,
+  type PlannerAction,
+  type PlannerFeedback,
+} from "@/PlannerToolbar";
+import { ReadyScreen } from "@/ReadyScreen";
 import { PlannerProjectFields } from "@/PlannerProjectFields";
 
-export function PlannerForm() {
+export function PlannerForm({
+  ready,
+  onReadyChange,
+}: {
+  ready: boolean;
+  onReadyChange: (ready: boolean) => void;
+}) {
   const [project, setProject] = useState<Project>(() =>
     createDefaultProject(""),
   );
   const [directoryText, setDirectoryText] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [openedProject, setOpenedProject] = useState(0);
-  const [pending, setPending] = useState<
-    "save" | "open" | "import" | "zip" | "export" | null
-  >(null);
-  const [feedback, setFeedback] = useState<{
-    kind: "invalid-topic" | "error" | "success";
-    text: string;
-  } | null>(null);
+  const [pending, setPending] = useState<PlannerAction | null>(null);
+  const [feedback, setFeedback] = useState<PlannerFeedback | null>(null);
+  const reviewButton = useRef<HTMLButtonElement>(null);
 
   function changed() {
     setDirty(true);
@@ -108,6 +114,12 @@ export function PlannerForm() {
     }
   }
 
+  function review() {
+    if (!validatedProject()) return;
+    setFeedback(null);
+    onReadyChange(true);
+  }
+
   async function generateZip() {
     const candidate = validatedProject();
     if (!candidate) return;
@@ -119,8 +131,6 @@ export function PlannerForm() {
         onboarding: project.onboarding,
       });
       if (filename) {
-        setDirectoryText(null);
-        setDirty(false);
         setFeedback({ kind: "success", text: `Created ${filename}.` });
       }
     } catch {
@@ -231,63 +241,50 @@ export function PlannerForm() {
   }
 
   return (
-    <form className="mt-8" noValidate onSubmit={save}>
-      <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--canvas)]/95 px-4 py-3 shadow-[0_6px_24px_-18px_rgba(25,52,45,0.5)] backdrop-blur sm:mx-0 sm:px-5">
-        <button
-          type="button"
+    <>
+      <form className="mt-8" hidden={ready} noValidate onSubmit={save}>
+        <PlannerToolbar
+          pending={pending}
+          feedback={ready ? null : feedback}
+          reviewButton={reviewButton}
+          onOpen={open}
+          onReview={review}
+        />
+        <PlannerProjectFields
+          project={project}
+          openedProject={openedProject}
+          update={update}
+          directoryText={directoryText}
+          onDirectoryChange={(text) => {
+            setDirectoryText(text);
+            changed();
+          }}
+          invalidTopic={feedback?.kind === "invalid-topic"}
           disabled={pending !== null}
-          className={secondaryButton}
-          onClick={open}
-        >
-          {pending === "open" ? "Opening…" : "Open project"}
-        </button>
-        <button
-          type="button"
-          disabled={pending !== null}
-          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--green-dark)] px-5 text-sm font-semibold text-white shadow-sm outline-offset-2 transition hover:bg-[var(--green)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:opacity-60"
-          onClick={generateZip}
-        >
-          {pending === "zip" ? "Generating…" : "Generate ZIP"}
-        </button>
-        <button
-          type="submit"
-          disabled={pending !== null}
-          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--green)] px-6 text-sm font-semibold text-white shadow-[0_4px_12px_-5px_rgba(16,88,61,0.75)] outline-offset-2 transition hover:bg-[var(--green-dark)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:opacity-60"
-        >
-          {pending === "save" ? "Saving…" : "Save"}
-        </button>
-        <OpenInVsCode disabled={pending !== null} />
-        {feedback && (
-          <p
-            id="planner-feedback"
-            role={feedback.kind === "success" ? "status" : "alert"}
-            className={
-              feedback.kind === "success"
-                ? "min-w-0 text-sm font-medium break-words text-[var(--green-dark)]"
-                : "min-w-0 text-sm font-medium text-red-700"
-            }
-          >
-            {feedback.text}
-          </p>
-        )}
-      </div>
-      <PlannerProjectFields
-        project={project}
-        openedProject={openedProject}
-        update={update}
-        directoryText={directoryText}
-        onDirectoryChange={(text) => {
-          setDirectoryText(text);
-          changed();
-        }}
-        invalidTopic={feedback?.kind === "invalid-topic"}
-        disabled={pending !== null}
-        importing={pending === "import"}
-        exporting={pending === "export"}
-        pickOnboardingFile={pickOnboardingFile}
-        importConversations={importConversations}
-        exportConversations={exportConversations}
-      />
-    </form>
+          importing={pending === "import"}
+          exporting={pending === "export"}
+          pickOnboardingFile={pickOnboardingFile}
+          importConversations={importConversations}
+          exportConversations={exportConversations}
+        />
+      </form>
+      {ready && (
+        <ReadyScreen
+          topicName={project.topicName.trim()}
+          hasConversations={(project.assistantConversations ?? []).some(
+            (text) => text.trim(),
+          )}
+          pending={pending}
+          feedback={feedback}
+          onGenerate={generateZip}
+          onExport={exportConversations}
+          onBack={() => {
+            setFeedback(null);
+            onReadyChange(false);
+            requestAnimationFrame(() => reviewButton.current?.focus());
+          }}
+        />
+      )}
+    </>
   );
 }

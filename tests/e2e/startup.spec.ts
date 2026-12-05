@@ -567,12 +567,30 @@ test("generates both ZIP layouts and exports conversations in four formats", asy
   );
 
   await page.getByLabel("Topic name").fill("Garden Planner");
+  await page.getByText("Requirements", { exact: true }).click();
+  const structure = page.getByLabel("Directory structure (JSON)", {
+    exact: true,
+  });
+  const entries = JSON.parse(await structure.inputValue());
+  await structure.fill(
+    JSON.stringify(
+      [...entries, { type: "file", name: "worksheet.txt" }],
+      null,
+      2,
+    ),
+  );
   await page.getByText("Assistant conversations", { exact: true }).click();
   await page.getByRole("button", { name: /Add conversation/ }).click();
   const conversation =
     "User: <script>alert('hi')</script>\nAssistant: Keep notes.";
   await page.getByLabel("Conversation 1", { exact: true }).fill(conversation);
 
+  await page
+    .getByRole("button", { name: "Review & export", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Ready to export" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Generate ZIP" }).click();
   await expect(page.getByRole("status")).toHaveText(
     "Created garden-planner.zip.",
@@ -584,6 +602,7 @@ test("generates both ZIP layouts and exports conversations in four formats", asy
   expect(projectEntries).toContain("garden-planner/project.json");
   expect(projectEntries).toContain("garden-planner/PLAN.md");
   expect(projectEntries).toContain("garden-planner/src/index.js");
+  expect(projectEntries).toContain("garden-planner/worksheet.txt");
   expect(projectEntries).toContain(
     "garden-planner/conversations/conversations.pdf",
   );
@@ -623,6 +642,7 @@ test("generates both ZIP layouts and exports conversations in four formats", asy
   expect(flatEntries).toContain("README.md");
   expect(flatEntries).toContain("project.json");
   expect(flatEntries).toContain("src/index.js");
+  expect(flatEntries).toContain("worksheet.txt");
   expect(flatEntries).not.toContain("garden-planner/README.md");
   const flatExtraction = testInfo.outputPath("flat-extraction");
   await mkdir(flatExtraction, { recursive: true });
@@ -765,6 +785,9 @@ test("opens an extracted project folder with VS Code and keeps saving available 
   );
 
   await page.getByLabel("Topic name").fill("Garden Planner");
+  await page
+    .getByRole("button", { name: "Review & export", exact: true })
+    .click();
   await page.getByRole("button", { name: "Generate ZIP", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Created garden.zip.");
   execFileSync("unzip", ["-q", zipPath, "-d", extraction]);
@@ -813,10 +836,57 @@ test("opens an extracted project folder with VS Code and keeps saving available 
   await expect(page.getByRole("alert")).toContainText(
     "code command wasn’t found",
   );
+  await page
+    .getByRole("button", { name: "Back to planner", exact: true })
+    .click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Saved saved.json.")).toBeVisible();
   expect(
     projectSchema.parse(JSON.parse(await readFile(savedProject, "utf8")))
       .topicName,
   ).toBe("Garden Planner");
+});
+
+test("reviews an export and returns to the editable planner", async ({
+  desktop,
+}) => {
+  const page = await desktop.firstWindow();
+  const review = page.getByRole("button", {
+    name: "Review & export",
+    exact: true,
+  });
+  await review.click();
+  await expect(page.getByRole("alert")).toHaveText("Enter a topic name.");
+  const topic = page.getByLabel("Topic name");
+  await topic.fill("Release checklist");
+  await review.click();
+
+  const heading = page.getByRole("heading", { name: "Ready to export" });
+  await expect(heading).toBeFocused();
+  await expect(
+    page.getByText("Release checklist", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Connect your account" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Export JSON", exact: true }),
+  ).toHaveCount(0);
+
+  for (const width of [360, 1200]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect
+      .poll(() =>
+        page
+          .getByRole("region", { name: "Ready to export" })
+          .evaluate((section) => section.scrollWidth - section.clientWidth),
+      )
+      .toBe(0);
+  }
+
+  await page
+    .getByRole("button", { name: "Back to planner", exact: true })
+    .click();
+  await expect(review).toBeFocused();
+  await expect(topic).toHaveValue("Release checklist");
 });

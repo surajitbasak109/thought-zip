@@ -14,7 +14,7 @@ pnpm dev
 
 `pnpm dev` compiles the Electron main process and preload, starts Vite on loopback, and opens the desktop app. Vite reloads renderer changes during development. Restart `pnpm dev` after changing the main process or preload.
 
-For a quick smoke test, enter a topic name, save the project, reopen the JSON file, and select **Generate ZIP**. Extract the archive to check the generated project files.
+For a quick smoke test, enter a topic name, save the project, and reopen the JSON file. Choose **Review & export**, then **Generate ZIP**. Extract the archive to check the generated project files.
 
 ## Test and build
 
@@ -29,7 +29,7 @@ For a quick smoke test, enter a topic name, save the project, reopen the JSON fi
 
 The desktop tests need access to a Linux display. To include the encrypted token restart test, run `THOUGHTZIP_E2E_SECRET_STORE=gnome-libsecret pnpm test:e2e` in a session with an unlocked GNOME Keyring. The session-only token test runs by default.
 
-Before publishing Linux installers, replace the placeholder homepage and maintainer contact in [`package.json`](package.json) and [`electron-builder.yml`](electron-builder.yml).
+Before publishing Linux installers, replace the placeholder maintainer contact in [`electron-builder.yml`](electron-builder.yml).
 
 ## Code layout
 

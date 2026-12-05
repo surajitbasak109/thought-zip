@@ -18,9 +18,9 @@ Last updated: 2026-12-05
 
 ## Status
 
-- **Current phase:** 4C. Open in VS Code (complete)
-- **Next task:** Phase 5. Release
-- **Blockers:** None
+- **Current phase:** 5. Release (implementation and package verification complete)
+- **Next task:** Confirm the Debian maintainer contact before publishing the installers. Scope Phase 6 after version 1 feedback.
+- **Blockers:** A confirmed maintainer contact is needed for public publishing.
 
 ## Phases
 
@@ -89,9 +89,11 @@ After extracting a generated ZIP, use **Open in VS Code** in the planner toolbar
 
 ### 5. Release
 
-- [ ] Add the Ready screen and locked feature card
-- [ ] Package AppImage and .deb
-- [ ] Done when: a clean Linux machine completes the core flow without Ollama or VS Code
+- [x] Add the Ready screen and locked feature card
+- [x] Package AppImage and .deb
+- [x] Done when: a clean Linux environment completes the core flow without Ollama or VS Code
+
+The planner's **Review & export** action opens the Ready screen. It contains the ZIP generator, extraction guidance, optional VS Code launching, conversation exports when available, and the disabled Component Builder Generator card. The installers are available in `release/` for x64 Linux. Both passed a packaged-app check on fresh Debian 12 containers with loopback-only networking and neither optional integration installed. The AppImage used extraction mode because the container has no FUSE.
 
 ## Open decisions
 
@@ -122,3 +124,4 @@ After extracting a generated ZIP, use **Open in VS Code** in the planner toolbar
 | 2026-12-05 | Added a developer README for local setup, testing, packaging, and navigating the code | Checked README links and commands, ran `pnpm typecheck`, `pnpm lint`, and `pnpm test` (48 tests) | Phase 4B local Ollama drafts |
 | 2026-12-05 | Added local Ollama draft generation, preview, and Markdown saving after approval | Passed typechecking, lint, the app build, 54 unit tests, and 8 Playwright tests with `THOUGHTZIP_E2E_OLLAMA_MODEL=qwen3.5:4b` and `THOUGHTZIP_E2E_SECRET_STORE=gnome-libsecret`. The desktop suite ran in a loopback-only network namespace. The five planner tests also passed in a separate namespace without an Ollama server. | Phase 4C Open in VS Code |
 | 2026-12-05 | Added a native folder picker and Open in VS Code action | Passed typechecking, lint, the app build, 54 unit tests, and 7 default Playwright tests. Verified that an installed VS Code opened a folder extracted from a generated ZIP, that spaces and punctuation stayed in one argument, and that project saving and ZIP generation worked with the `code` command unavailable. | Phase 5 release |
+| 2026-12-05 | Added the Ready screen and disabled feature card, set the project homepage, and built the x64 Linux installers | Passed `pnpm typecheck`, `pnpm lint`, `pnpm test` (54 tests), `pnpm build`, and 8 default Playwright tests. Both packaged apps saved, restarted, reopened, and generated both ZIP layouts on clean Debian 12 without internet, Ollama, or VS Code. | Confirm the maintainer contact before public publishing |

@@ -46,7 +46,7 @@ Use pnpm only and keep `pnpm-lock.yaml` in sync with `package.json`. The develop
 | `pnpm test:e2e` | Build the app and test saving and reopening planner projects with Playwright and a desktop display |
 | `pnpm build` | Build the Linux AppImage and .deb in `release/` |
 
-The Linux packages use placeholder homepage and maintainer contact metadata. Replace these with project details before a public release.
+The Linux packages use a placeholder maintainer contact. Replace it with a project contact before a public release.
 
 ## Layout
 
